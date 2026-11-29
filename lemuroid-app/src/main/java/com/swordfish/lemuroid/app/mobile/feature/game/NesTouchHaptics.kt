@@ -49,8 +49,14 @@ internal class NesTouchHaptics(
     fun release() = play(NesHapticPolicy.onRelease(mode))
 
     private fun play(effect: NesHapticPolicy.Effect?) {
-        if (effect == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        if (effect == null) return
         val target = vibrator?.takeIf { it.hasVibrator() } ?: return
+        val durationMs = if (effect == NesHapticPolicy.Effect.PRESS) 30L else 15L
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            @Suppress("DEPRECATION")
+            runCatching { target.vibrate(durationMs) }
+            return
+        }
         val vibration =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 VibrationEffect.createPredefined(
@@ -61,10 +67,7 @@ internal class NesTouchHaptics(
                 )
             } else {
                 VibrationEffect.createOneShot(
-                    when (effect) {
-                        NesHapticPolicy.Effect.PRESS -> 30L
-                        NesHapticPolicy.Effect.RELEASE -> 15L
-                    },
+                    durationMs,
                     VibrationEffect.DEFAULT_AMPLITUDE,
                 )
             }

@@ -242,8 +242,8 @@ private fun NesDragTarget(
             NesEditableControl.START -> "START"
             NesEditableControl.SELECT -> "SELECT"
             NesEditableControl.MENU -> "MENU"
-            NesEditableControl.REWIND -> "⏪"
-            NesEditableControl.FAST_FORWARD -> "⏩"
+            NesEditableControl.REWIND -> "◀◀"
+            NesEditableControl.FAST_FORWARD -> "▶▶"
         }
 
     Box(
@@ -251,8 +251,8 @@ private fun NesDragTarget(
             Modifier
                 .offset {
                     IntOffset(
-                        (bounds.left - (editingBounds?.left ?: 0f)).roundToInt(),
-                        (bounds.top - (editingBounds?.top ?: 0f)).roundToInt(),
+                        (bounds.center.x - width.toPx() / 2f - (editingBounds?.left ?: 0f)).roundToInt(),
+                        (bounds.center.y - height.toPx() / 2f - (editingBounds?.top ?: 0f)).roundToInt(),
                     )
                 }
                 .size(width, height)

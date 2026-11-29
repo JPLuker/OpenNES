@@ -1,5 +1,9 @@
 # OpenNES testing and acceptance
 
+## Phase 2 phone checks
+
+Update over an existing install. In the in-game controller editor, open Game screen, shrink the image, and move it on both axes. Rotate and set a different scale, then relaunch and compare both layouts. Check Zapper aim at the adjusted picture. Toggle calibrated D-pad hitboxes off and on, hold diagonals, drag the transport buttons, and reset their positions. Test disabled, press, and press-and-release feedback on taps and cancelled gestures. Check an existing save slot and customized controller. Physical device acceptance is pending.
+
 ## Phase 1 phone checks
 
 Install the rolling debug APK over the previous build. Check a renamed game and a multi-region title, then open the library against online and offline RomM. Remote-only covers should be shaded on first display. In each saved orientation, press the edges of A/B and the D-pad, check Start/Select alignment and inspect the white transport icons. Open Settings from a paused game, change an option and tap Resume. Confirm the same game continues and the existing save slot loads.

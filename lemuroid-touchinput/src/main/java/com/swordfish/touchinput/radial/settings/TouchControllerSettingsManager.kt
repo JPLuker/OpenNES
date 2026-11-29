@@ -84,6 +84,7 @@ class TouchControllerSettingsManager(private val sharedPreferences: SharedPrefer
         // 0 marks layouts saved while A/B drags were dial-normalized and
         // clipped. See withCurrentFaceLayout.
         val faceLayoutVersion: Int = 0,
+        val screen: GameplayScreenPlacement = GameplayScreenPlacement(),
     ) {
         /**
          * A/B drag values saved before version 2 were clipped to the dial and

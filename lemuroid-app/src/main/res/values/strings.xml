@@ -961,4 +961,8 @@
     <string name="opennes_welcome_set_up">Set up</string>
     <string name="onboarding_back">Back</string>
     <string name="onboarding_next">Next</string>
+    <string name="opennes_game_screen">Game screen</string>
+    <string name="opennes_reset_game_screen">Reset screen size and position</string>
+    <string name="opennes_reset_transport_positions">Reset rewind and fast-forward positions</string>
+    <string name="opennes_use_directional_hitboxes">Use calibrated hitboxes</string>
 </resources>

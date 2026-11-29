@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Gameplay position and scale now have independent portrait and landscape settings. Transport buttons follow touch feedback on press and release, and their positions can be reset separately. D-pad calibration can be toggled without clearing its adjustments.
+
 - Phase 1 restores larger D-pad and A/B artwork within the existing button bounds, adds a direct Resume action to in-game Settings, keeps remote-only covers shaded during connection changes, and cleans catalogue suffixes in RomM display names.
 
 - **Opening screen waits for every cover (2026-11-15):** it now stays until all box art in the library has loaded, local and RomM (previously the first 30 RomM covers, with an 8 s limit), showing "Loading box art · 12 of 48". Covers load 8 at a time. A 20 s limit keeps an offline server from holding it.

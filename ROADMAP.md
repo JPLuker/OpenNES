@@ -4,6 +4,10 @@
 
 A dedicated open-source NES/Famicom emulator with its own interface, an NES-controller-inspired touch layout and native RetroAchievements.
 
+## Phase 2 gameplay and controller customization
+
+The in-game editor stores gameplay scale and position with each orientation. The D-pad calibration switch retains edits, and rewind and fast-forward have a separate position reset. Hardware acceptance is tracked in TESTING.md.
+
 ## Where things stand (2026-11-13)
 
 Two words are used precisely here. **Built** means the code is on `master` and CI passed for it. **Accepted** means it was checked on a real phone. Nothing is accepted because it compiled.

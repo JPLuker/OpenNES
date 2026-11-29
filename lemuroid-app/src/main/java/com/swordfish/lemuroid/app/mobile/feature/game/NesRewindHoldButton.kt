@@ -79,8 +79,7 @@ internal fun NesRewindHoldButton(
                             haptics?.press()
                             latestPress()
                             try {
-                                tryAwaitRelease()
-                                haptics?.release()
+                                if (tryAwaitRelease()) haptics?.release()
                             } finally {
                                 pressed = false
                                 latestRelease()

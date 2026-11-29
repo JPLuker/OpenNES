@@ -3,9 +3,12 @@ package com.swordfish.lemuroid.app.mobile.feature.game
 import android.graphics.RectF
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -105,6 +108,7 @@ import com.swordfish.touchinput.radial.layouts.NESLandscapeRight
 import com.swordfish.touchinput.radial.layouts.NesEditableControl
 import com.swordfish.touchinput.radial.rememberNesControllerAppearance
 import com.swordfish.touchinput.radial.sensors.TiltConfiguration
+import com.swordfish.touchinput.radial.settings.GameplayScreenPlacement
 import com.swordfish.touchinput.radial.settings.TouchControllerSettingsManager
 import com.swordfish.touchinput.radial.ui.LemuroidButtonPressFeedback
 import gg.padkit.PadKit
@@ -304,7 +308,8 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
             )
 
             val fullPos = fullScreenPosition.value
-            val viewPos = viewportPosition.value
+            val measuredArea = viewportPosition.value
+            val viewPos = measuredArea?.let { touchControllerSettings?.screen?.applyTo(it) ?: it }
 
             LaunchedEffect(fullPos, viewPos) {
                 val gameView = viewModel.retroGameView.retroGameViewFlow()
@@ -376,7 +381,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                             )
                         } else if (handheldActive) {
                             val full = fullScreenPosition.value
-                            val view = viewportPosition.value
+                            val view = viewPos
                             val viewport =
                                 if (full != null && view != null) {
                                     Rect(
@@ -764,6 +769,7 @@ private fun MenuEditTouchControls(
                         com.swordfish.lemuroid.R.string.opennes_editor_buttons,
                         com.swordfish.lemuroid.R.string.opennes_editor_more,
                         com.swordfish.lemuroid.R.string.opennes_editor_themes,
+                        AppR.string.opennes_game_screen,
                     )
                 tabs.forEachIndexed { index, label ->
                     FilterChip(
@@ -921,6 +927,18 @@ private fun MenuEditTouchControls(
                             )
                         },
                     )
+                    TextButton(
+                        onClick = {
+                            viewModel.updateTouchControllerSettings(
+                                touchControllerSettings.copy(
+                                    rewindButton = TouchControllerSettingsManager.ButtonGeometry(),
+                                    fastForwardButton = TouchControllerSettingsManager.ButtonGeometry(),
+                                ),
+                            )
+                        },
+                    ) {
+                        Text(stringResource(AppR.string.opennes_reset_transport_positions))
+                    }
                     MenuEditTouchControlRow(
                         label = stringResource(com.swordfish.lemuroid.R.string.opennes_controls_opacity),
                     ) {
@@ -984,6 +1002,16 @@ private fun MenuEditTouchControls(
                     TextButton(onClick = { confirmReset.value = true }) {
                         Text(stringResource(R.string.touch_customize_button_reset))
                     }
+                }
+                4 -> {
+                    val screen = touchControllerSettings.screen
+                    MenuEditGameplayScreen(
+                        screen = screen,
+                        preview = {
+                            viewModel.previewTouchControllerSettings(touchControllerSettings.copy(screen = it))
+                        },
+                        commit = { viewModel.updateTouchControllerSettings(touchControllerSettings.copy(screen = it)) },
+                    )
                 }
                 else -> {
                     // The same real-time rendering as Settings and onboarding.
@@ -1146,6 +1174,42 @@ private fun MenuEditControllerCluster(
  * specific because the existing controller SettingsManager stores each view.
  */
 @Composable
+private fun MenuEditGameplayScreen(
+    screen: GameplayScreenPlacement,
+    preview: (GameplayScreenPlacement) -> Unit,
+    commit: (GameplayScreenPlacement) -> Unit,
+) {
+    @Composable
+    fun Adjust(
+        label: Int,
+        value: Float,
+        range: ClosedFloatingPointRange<Float>,
+        change: (Float) -> GameplayScreenPlacement,
+    ) {
+        MenuEditTouchControlRow(label = stringResource(label) + " ${(value * 100).roundToInt()}%") {
+            TouchControlEditorSlider(
+                value = value,
+                valueRange = range,
+                onPreview = { preview(change(it)) },
+                onCommit = { commit(change(it)) },
+            )
+        }
+    }
+    Adjust(AppR.string.opennes_controls_size, screen.scale, GameplayScreenPlacement.SCALE_RANGE) {
+        screen.copy(scale = it)
+    }
+    Adjust(AppR.string.opennes_controls_horizontal, screen.horizontal, GameplayScreenPlacement.OFFSET_RANGE) {
+        screen.copy(horizontal = it)
+    }
+    Adjust(AppR.string.opennes_controls_vertical, screen.vertical, GameplayScreenPlacement.OFFSET_RANGE) {
+        screen.copy(vertical = it)
+    }
+    TextButton(onClick = { commit(GameplayScreenPlacement()) }) {
+        Text(stringResource(AppR.string.opennes_reset_game_screen))
+    }
+}
+
+@Composable
 private fun MenuEditIndividualDpadHitboxes(
     settings: TouchControllerSettingsManager.Settings,
     onPreview: (TouchControllerSettingsManager.Settings) -> Unit,
@@ -1171,6 +1235,13 @@ private fun MenuEditIndividualDpadHitboxes(
                 label = { Text(label) },
             )
         }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(AppR.string.opennes_use_directional_hitboxes), modifier = Modifier.weight(1f))
+        Switch(
+            checked = settings.individualDpadHitboxes,
+            onCheckedChange = { onCommit(settings.copy(individualDpadHitboxes = it)) },
+        )
     }
     val geometry =
         when (direction.value) {
@@ -1329,6 +1400,18 @@ private fun NesTransportControls(
     reportBounds: (NesEditableControl, Rect) -> Unit,
 ) {
     if (menuBounds == null || fullBounds == null) return
+    val interactions = remember { MutableInteractionSource() }
+    LaunchedEffect(interactions, haptics, editing) {
+        if (!editing) {
+            interactions.interactions.collect { interaction ->
+                when (interaction) {
+                    is PressInteraction.Press -> haptics.press()
+                    is PressInteraction.Release -> haptics.release()
+                    else -> Unit
+                }
+            }
+        }
+    }
     val fastForwardLabel = stringResource(AppR.string.opennes_fast_forward_accessibility)
     val density = LocalDensity.current
     val buttonPx = with(density) { 36.dp.toPx() }
@@ -1401,10 +1484,13 @@ private fun NesTransportControls(
                             androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
                         )
                         .semantics { contentDescription = fastForwardLabel }
-                        .clickable(enabled = !editing, role = Role.Button) {
-                            haptics.press()
-                            onFastForward()
-                        },
+                        .clickable(
+                            interactionSource = interactions,
+                            indication = LocalIndication.current,
+                            enabled = !editing,
+                            role = Role.Button,
+                            onClick = onFastForward,
+                        ),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
