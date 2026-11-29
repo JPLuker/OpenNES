@@ -23,6 +23,11 @@ object OpenNesStartupGate {
     private val remoteReady = MutableStateFlow(false)
     private val coversReady = MutableStateFlow(false)
 
+    internal val handoffReady =
+        combine(libraryReady, remoteReady, coversReady) { library, remote, covers ->
+            library && remote && covers
+        }
+
     /** Covers loaded so far and in total, for the loading screen's counter. */
     data class CoverProgress(val done: Int, val total: Int)
 
@@ -70,10 +75,7 @@ object OpenNesStartupGate {
         delay(MINIMUM_MS)
         if (waitForLibrary) {
             withTimeoutOrNull(MAXIMUM_MS - MINIMUM_MS) {
-                combine(libraryReady, remoteReady, coversReady) { library, remote, covers ->
-                    library && remote && covers
-                }
-                    .first { it }
+                handoffReady.first { it }
             }
         }
     }

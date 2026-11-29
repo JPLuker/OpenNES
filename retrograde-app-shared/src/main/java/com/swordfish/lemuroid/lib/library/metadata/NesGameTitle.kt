@@ -18,12 +18,12 @@ object NesGameTitle {
     private val catalogueSuffix =
         Regex(
             """\s*\((?:(?:$REGION)(?:\s*,\s*(?:$REGION))*|Nintendo|Capcom|Hudson(?: Soft)?|Data East|Konami|""" +
-                """Rev(?:ision)?\s*[A-Za-z0-9.]+)\)\s*$""",
+                """Taito Software|Rev(?:ision)?\s*[A-Za-z0-9.]+)\)\s*$|\s*\[(?:!|Rev\s*[A-Za-z0-9.]+)\]\s*$""",
             RegexOption.IGNORE_CASE,
         )
-    private val prgRevisionBeforeArticle =
+    private val prgRevisionSuffix =
         Regex(
-            """\s+Rev(?:ision)?\s*PRG\s*\d+(?=\s*,\s*(?:The|An|A)\s*$)""",
+            """\s+Rev(?:ision)?\s*PRG\s*\d+(?=\s*(?:,\s*(?:The|An|A))?\s*$)""",
             RegexOption.IGNORE_CASE,
         )
     private val trailingArticle = Regex("""^(.+),\s*(The|An|A)$""", RegexOption.IGNORE_CASE)
@@ -73,7 +73,7 @@ object NesGameTitle {
             if (stripped == title) break
             title = stripped
         }
-        title = title.replace(prgRevisionBeforeArticle, "").trim()
+        title = title.replace(prgRevisionSuffix, "").trim()
 
         trailingArticle.matchEntire(title)?.let { match ->
             title = "${match.groupValues[2]} ${match.groupValues[1].trim()}"

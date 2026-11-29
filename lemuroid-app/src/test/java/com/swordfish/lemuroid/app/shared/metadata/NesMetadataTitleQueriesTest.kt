@@ -10,6 +10,8 @@ class NesMetadataTitleQueriesTest {
     @Test
     fun displayTitlesStripOnlyKnownTrailingCatalogueTags() {
         assertEquals("The Quest", NesGameTitle.clean("Quest, The (Data East) (Japan, USA) (Rev A).nes"))
+        assertEquals("Wild Gunman", NesGameTitle.clean("Wild Gunman Rev PRG0 (Nintendo) (JP-US)"))
+        assertEquals("RoboCop", NesGameTitle.clean("RoboCop (Data East) (USA) [Rev 1]"))
         assertEquals("Adventure (Part II)", NesGameTitle.clean("Adventure (Part II) (JP-US)"))
         assertEquals("Adventure (Japan, Part II)", NesGameTitle.clean("Adventure (Japan, Part II)"))
     }
