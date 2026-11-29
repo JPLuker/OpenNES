@@ -117,7 +117,11 @@ class HardcoreSessionPolicyTest {
             HardcoreRuntime.onSuspended("other-rom")
             assertEquals(HardcoreSessionPolicy.Mode.HARDCORE, HardcoreRuntime.mode())
             HardcoreRuntime.onSuspended("rom")
-            assertEquals(HardcoreSessionPolicy.Mode.CASUAL, HardcoreRuntime.mode())
+            HardcoreRuntime.onBackgrounded()
+            assertFalse(HardcoreRuntime.retroAchievementsHardcore())
+            assertEquals(HardcoreSessionPolicy.Mode.HARDCORE, HardcoreRuntime.mode())
+            assertFalse(HardcoreRuntime.allow(HardcoreSessionPolicy.Operation.REWIND))
+            assertFalse(HardcoreRuntime.allow(HardcoreSessionPolicy.Operation.CHEATS))
             HardcoreRuntime.switchToCasual()
             assertEquals(listOf("native", "told"), order)
         } finally {

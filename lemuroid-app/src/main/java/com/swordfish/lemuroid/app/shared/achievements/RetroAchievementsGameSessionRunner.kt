@@ -54,7 +54,7 @@ internal class RetroAchievementsGameSessionRunner(
             // Only the first session of a freshly booted game may be Hardcore.
             // A later sign-in or retry would join a game already in progress.
             // (OpenNES's own Hardcore, which RetroAchievements sees as Casual, is unaffected.)
-            if (!firstSession && HardcoreRuntime.retroAchievementsHardcore()) HardcoreRuntime.switchToCasual()
+            if (!firstSession && HardcoreRuntime.retroAchievementsHardcore()) HardcoreRuntime.endCompetitiveCredit()
             val hardcore = firstSession && HardcoreRuntime.retroAchievementsHardcore()
             firstSession = false
             try {

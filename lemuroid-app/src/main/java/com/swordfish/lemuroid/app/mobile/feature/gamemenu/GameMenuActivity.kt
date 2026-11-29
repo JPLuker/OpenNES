@@ -65,6 +65,7 @@ import com.swordfish.lemuroid.app.mobile.feature.gamemenu.tilt.DpadTiltControl
 import com.swordfish.lemuroid.app.mobile.shared.compose.ui.AppTheme
 import com.swordfish.lemuroid.app.shared.GameMenuContract
 import com.swordfish.lemuroid.app.shared.achievements.HardcoreRuntime
+import com.swordfish.lemuroid.app.shared.achievements.HardcoreSessionPolicy
 import com.swordfish.lemuroid.app.shared.coreoptions.LemuroidCoreOption
 import com.swordfish.lemuroid.app.shared.input.InputDeviceManager
 import com.swordfish.lemuroid.common.kotlin.serializable
@@ -322,7 +323,11 @@ class GameMenuActivity : RetrogradeComponentActivity() {
                         GameMenuAchievementsScreen(gameMenuRequest.game)
                     }
                     composable(GameMenuRoute.CHEATS) {
-                        GameMenuCheatsScreen(gameMenuRequest.game)
+                        if (HardcoreRuntime.allow(HardcoreSessionPolicy.Operation.CHEATS)) {
+                            GameMenuCheatsScreen(gameMenuRequest.game)
+                        } else {
+                            androidx.compose.runtime.LaunchedEffect(Unit) { navController.popBackStack() }
+                        }
                     }
                     composable(GameMenuRoute.OPTIONS) {
                         GameMenuCoreOptionsScreen(

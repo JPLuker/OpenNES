@@ -5,10 +5,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -64,6 +66,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -461,6 +464,7 @@ fun MobileGameScreen(viewModel: BaseGameScreenViewModel) {
                     menuBounds = controlBounds[NesEditableControl.MENU],
                     fullBounds = fullScreenPosition.value,
                     settings = touchControllerSettings,
+                    palette = controllerAppearance.palette,
                     editing = dragEditMode,
                     rewindAvailable = rewindHoldAvailable,
                     rewindOffered = rewindOffered,
@@ -1389,6 +1393,7 @@ private fun NesTransportControls(
     fullBounds: Rect?,
     settings: TouchControllerSettingsManager.Settings,
     editing: Boolean,
+    palette: com.swordfish.touchinput.radial.NesControllerPalette,
     rewindAvailable: Boolean,
     rewindOffered: Boolean,
     leftHanded: Boolean,
@@ -1412,6 +1417,7 @@ private fun NesTransportControls(
             }
         }
     }
+    val fastPressed by interactions.collectIsPressedAsState()
     val fastForwardLabel = stringResource(AppR.string.opennes_fast_forward_accessibility)
     val density = LocalDensity.current
     val buttonPx = with(density) { 36.dp.toPx() }
@@ -1439,6 +1445,8 @@ private fun NesTransportControls(
             Modifier
                 .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
                 .size(36.dp)
+                .graphicsLayer { alpha = settings.opacity }
+                .border(1.dp, palette.outline, CircleShape)
                 .onGloballyPositioned { reportBounds(control, it.boundsInRoot()) },
         )
     }
@@ -1459,6 +1467,7 @@ private fun NesTransportControls(
             if (rewindOffered || rewindAvailable || editing) {
                 NesRewindHoldButton(
                     modifier = modifier,
+                    palette = palette,
                     onPress = if (editing) ({}) else onRewindPress,
                     onRelease = if (editing) ({}) else onRewindRelease,
                     haptics = if (editing) null else haptics,
@@ -1480,7 +1489,7 @@ private fun NesTransportControls(
                 modifier =
                     modifier
                         .background(
-                            androidx.compose.ui.graphics.Color(0xFF45454B),
+                            if (fastPressed) palette.secondaryPressed else palette.secondary,
                             androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
                         )
                         .semantics { contentDescription = fastForwardLabel }
@@ -1496,7 +1505,7 @@ private fun NesTransportControls(
                 Icon(
                     imageVector = Icons.Filled.FastForward,
                     contentDescription = null,
-                    tint = androidx.compose.ui.graphics.Color.White,
+                    tint = palette.label,
                     modifier = Modifier.size(20.dp),
                 )
             }

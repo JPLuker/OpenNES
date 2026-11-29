@@ -179,7 +179,7 @@ class HomeViewModel(
     }
 
     private val coverMissPrefs =
-        appContext.applicationContext.getSharedPreferences("opennes_cover_misses_v1", Context.MODE_PRIVATE)
+        appContext.applicationContext.getSharedPreferences("opennes_cover_misses_v2", Context.MODE_PRIVATE)
 
     private fun coverMisses(): Map<Int, Long> =
         coverMissPrefs.all.mapNotNull { (key, value) ->

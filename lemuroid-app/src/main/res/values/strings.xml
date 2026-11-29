@@ -931,7 +931,7 @@
     <string name="opennes_hardcore_status_title">About Hardcore</string>
     <string name="opennes_hardcore_unavailable">Hardcore is OpenNES\'s own challenge mode. It does not count as Hardcore on RetroAchievements: until RetroAchievements approves OpenNES, your achievements are recorded as Casual in either mode.</string>
     <string name="opennes_hardcore_rules_title">Hardcore rules</string>
-    <string name="opennes_hardcore_rules_body">In Hardcore a game always starts fresh, and loading save states, rewind, cheats and Game Genie are turned off. You can still create save states and use fast-forward. You can switch to Casual from the pause menu, but not back without restarting the game. Leaving the app also switches the session to Casual.</string>
+    <string name="opennes_hardcore_rules_body">In Hardcore a game always starts fresh, and loading save states, rewind, cheats and Game Genie are turned off. You can still create save states and use fast-forward. You can switch to Casual from the pause menu, but not back without restarting the game. Leaving the app ends competitive achievement credit for this session. Local Hardcore rules stay active until you switch to Casual.</string>
     <string name="opennes_hardcore_saves_title">Separate saves</string>
     <string name="opennes_hardcore_saves_body">Both modes use the same in-game cartridge saves. Save states made in Hardcore can be loaded later in Casual.</string>
     <string name="opennes_hardcore_casual_title">Casual mode</string>

@@ -2148,32 +2148,19 @@ fun GameCover(
     val fallbackPainter = rememberDrawablePainter(drawable = fallbackDrawable)
     val primaryArtwork = game.displayCoverUrl()
 
-    // Some old Libretro DB titles produce a missing thumbnail URL. For a ROM
-    // with an explicit No-Intro-style region in its filename, try the matching
-    // Libretro box-art filename only if the original URL fails. Keep custom
-    // artwork and existing successful catalogue covers as first priority.
-    val romArtwork =
-        remember(game.fileName, game.systemId, game.customCoverUri) {
-            NesBoxArtUrls.romFilenameFallback(game)
+    val candidates =
+        remember(game) {
+            (listOfNotNull(primaryArtwork) + NesBoxArtUrls.searchCandidates(game)).filter { it.isNotBlank() }.distinct()
         }
-    val preferredArtwork = NesCoverResolutionCache.preferred(primaryArtwork, romArtwork)
-    var usingRomArtwork by remember(game.id, primaryArtwork, romArtwork) {
-        mutableStateOf(preferredArtwork == romArtwork && romArtwork != primaryArtwork)
-    }
-    // When the catalogue URL is absent, the ROM filename fallback is the
-    // actual primary source; do not re-request a known failed catalogue URL.
-    val artworkUrl =
-        if (primaryArtwork.isNullOrBlank() || usingRomArtwork) romArtwork ?: primaryArtwork else primaryArtwork
-
-    // Do not allow a late failure from an old request to change the source
-    // after this game has already switched to its filename fallback.
+    val romArtwork = remember(game) { NesBoxArtUrls.romFilenameFallback(game) }
+    var candidateIndex by remember(game.id, candidates) { mutableStateOf(0) }
+    val artworkUrl = candidates.getOrNull(candidateIndex)
     val requestArtworkUrl = artworkUrl
     val currentArtworkUrl = rememberUpdatedState(artworkUrl)
     val context = LocalContext.current
     val coverKey = artworkUrl?.takeIf { it.isNotBlank() }?.let(CoverUtils::coverMemoryKey)
     val loadingPainter = remember { ColorPainter(Color(0xFF15171B)) }
-    val hasBackup =
-        game.customCoverUri.isNullOrBlank() && !usingRomArtwork && romArtwork != null && artworkUrl != romArtwork
+    val hasBackup = candidateIndex < candidates.lastIndex
     // An explicit placeholder painter replaces Coil's cached-bitmap
     // placeholder. Only paint the generated title card while loading when
     // this cover has never been decoded; otherwise keep showing the cover.
@@ -2205,13 +2192,11 @@ fun GameCover(
                     onError = { _, _ ->
                         // A failed user-selected cover must not silently
                         // replace that choice with unrelated catalogue art.
-                        if (requestArtworkUrl == currentArtworkUrl.value &&
-                            game.customCoverUri.isNullOrBlank() &&
-                            !usingRomArtwork &&
-                            romArtwork != null &&
-                            requestArtworkUrl != romArtwork
+                        if (hasBackup &&
+                            requestArtworkUrl == currentArtworkUrl.value &&
+                            candidates.getOrNull(candidateIndex) == requestArtworkUrl
                         ) {
-                            usingRomArtwork = true
+                            candidateIndex++
                         }
                     },
                 )

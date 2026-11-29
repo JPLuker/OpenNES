@@ -21,6 +21,25 @@ class NesBoxArtUrlsTest {
     )
 
     @Test
+    fun reportedLibraryTitlesHaveRealCatalogueEntries() {
+        val examples =
+            mapOf(
+                "1942" to "1942 (Japan, USA)",
+                "2-in-1 Super Mario Bros. + Duck Hunt" to "Super Mario Bros. + Duck Hunt (USA)",
+                "Bomberman" to "Bomberman (USA)",
+                "Excitebike" to "Excitebike (Japan, USA)",
+                "Kirby's Adventure" to "Kirby's Adventure (USA)",
+                "RoboCop" to "RoboCop (USA)",
+                "The Legend of Zelda" to "Legend of Zelda, The (USA)",
+            )
+        examples.forEach { (title, stem) ->
+            val urls = NesBoxArtUrls.searchCandidates(game().copy(title = title, coverFrontUrl = null))
+            val actual = urls.first { "raw.githubusercontent.com" in it }.substringAfterLast('/')
+            assertEquals("$stem.png", java.net.URLDecoder.decode(actual, "UTF-8"))
+        }
+    }
+
+    @Test
     fun regularNesArtworkStillPrefetches() {
         assertEquals(
             listOf(

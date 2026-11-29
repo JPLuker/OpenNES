@@ -45,10 +45,25 @@ object NesBoxArtUrls {
      * what the library shows now, the file-name match, then the catalogue's
      * regional names for the title. Empty for custom covers.
      */
+    private const val CATALOGUE =
+        "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_Entertainment_System/" +
+            "29607117d7dd3a0d42273dc5599ad5982cf5eb91/Named_Boxarts/"
+
+    private fun titleKey(title: String): String =
+        title.lowercase().removePrefix("2-in-1 ").replace(" + ", " & ").trim()
+
+    private val catalogue by lazy {
+        NesBoxArtUrls::class.java.getResourceAsStream("/opennes-nes-boxart.txt")?.bufferedReader()?.useLines { lines ->
+            lines.associateBy { titleKey(it.substringBeforeLast(" (")) }
+        }.orEmpty()
+    }
+
     fun searchCandidates(game: Game): List<String> {
         if (game.systemId != "nes" || !game.customCoverUri.isNullOrBlank()) return emptyList()
+        val title = NesBoxArtNameGuess.usaStem(game.displayName())?.removeSuffix(" (USA)")
+        val mirror = title?.let { catalogue[titleKey(it)] }?.let { CATALOGUE + encode(it) + ".png" }
         return (
-            remoteCandidates(game) +
+            listOfNotNull(game.displayCoverUrl(), mirror) + remoteCandidates(game) +
                 NesBoxArtNameGuess.stems(game.displayName()).map { BOXARTS + encode(it) + ".png" }
         ).distinct()
     }

@@ -36,6 +36,7 @@ import com.swordfish.lemuroid.R
 @Composable
 internal fun NesRewindHoldButton(
     modifier: Modifier = Modifier,
+    palette: com.swordfish.touchinput.radial.NesControllerPalette,
     onPress: () -> Unit,
     onRelease: () -> Unit,
     onAccessibleStep: () -> Unit,
@@ -57,9 +58,9 @@ internal fun NesRewindHoldButton(
                 .size(36.dp)
                 .background(
                     if (pressed) {
-                        androidx.compose.ui.graphics.Color(0xFF66666E)
+                        palette.secondaryPressed
                     } else {
-                        androidx.compose.ui.graphics.Color(0xFF45454B)
+                        palette.secondary
                     },
                     RoundedCornerShape(18.dp),
                 )
@@ -93,7 +94,7 @@ internal fun NesRewindHoldButton(
         Icon(
             imageVector = Icons.Filled.FastRewind,
             contentDescription = null,
-            tint = androidx.compose.ui.graphics.Color.White,
+            tint = palette.label,
             modifier = Modifier.size(20.dp),
         )
     }

@@ -149,13 +149,19 @@ internal object HardcoreRuntime {
         reportToRetroAchievements = false
     }
 
-    /** The app left the screen while the pause menu was open. */
-    fun onBackgrounded() = leaveHardcore()
+    fun onBackgrounded() = endCompetitiveCredit()
 
-    /** The game went to the background: a resumed session is Casual. */
+    @Synchronized
     fun onSuspended(romUri: String) {
-        val current = synchronized(this) { currentRomUri == romUri }
-        if (current) leaveHardcore()
+        if (currentRomUri == romUri) endCompetitiveCredit()
+    }
+
+    @Synchronized
+    fun endCompetitiveCredit() {
+        if (retroAchievementsHardcore()) {
+            if (runCatching { nativeDowngrade?.invoke() }.isFailure) return
+            reportToRetroAchievements = false
+        }
     }
 
     /** The player's own choice from the pause menu; allowed at any time. */
@@ -165,7 +171,7 @@ internal object HardcoreRuntime {
         synchronized(this) {
             if (policy.mode != HardcoreSessionPolicy.Mode.HARDCORE) return
             // Native first. If it cannot be switched, stay restricted.
-            val downgraded = runCatching { nativeDowngrade?.invoke() }.isSuccess
+            val downgraded = runCatching { if (reportToRetroAchievements) nativeDowngrade?.invoke() }.isSuccess
             if (!downgraded) return
             policy.switchToCasual()
         }
