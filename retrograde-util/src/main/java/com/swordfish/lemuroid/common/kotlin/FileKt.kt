@@ -140,7 +140,11 @@ fun File.writeBytesCompressedAtomic(array: ByteArray) =
             object : FilterOutputStream(output) {
                 override fun close() = flush()
 
-                override fun write(bytes: ByteArray, offset: Int, length: Int) = output.write(bytes, offset, length)
+                override fun write(
+                    bytes: ByteArray,
+                    offset: Int,
+                    length: Int,
+                ) = output.write(bytes, offset, length)
             }
         GZIPOutputStream(sink).use { it.write(array) }
     }
