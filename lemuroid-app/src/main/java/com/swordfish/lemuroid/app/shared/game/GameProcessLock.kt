@@ -41,12 +41,12 @@ object GameProcessLock {
      * lock. Holding this same lock during the entire I/O transaction also
      * prevents launching a new game halfway through migration.
      */
-    fun <T> withNoGameRunning(
+    internal inline fun <T> withNoGameRunning(
         appContext: Context,
         block: () -> T,
     ): T = withExclusiveLockFile(File(appContext.filesDir, LOCK_FILE_NAME), block)
 
-    internal fun <T> withExclusiveLockFile(
+    internal inline fun <T> withExclusiveLockFile(
         file: File,
         block: () -> T,
     ): T {

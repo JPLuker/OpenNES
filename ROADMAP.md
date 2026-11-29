@@ -4,6 +4,12 @@
 
 A dedicated open-source NES/Famicom emulator with its own interface, an NES-controller-inspired touch layout and native RetroAchievements.
 
+## 1.0 implementation and acceptance
+
+Gameplay, library/RomM, and Casual RetroAchievements have implementations on the Android development branch. Game details can show the signed-in player's last observed achievement total. Gameplay handles audio focus and controller disconnects. Save synchronization verifies local slot backups before replacement and retries partial background failures.
+
+The remaining acceptance work covers device gameplay, RomM round trips and conflicts, server-confirmed awards, Play-generated splits, and store submission. Official RetroAchievements Hardcore approval is outside the 1.0 requirement.
+
 ## Phase 2 gameplay and controller customization
 
 The in-game editor stores gameplay scale and position with each orientation. The D-pad calibration switch retains edits, and rewind and fast-forward have a separate position reset. Hardware acceptance is tracked in TESTING.md.

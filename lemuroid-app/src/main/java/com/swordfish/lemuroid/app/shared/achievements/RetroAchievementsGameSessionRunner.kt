@@ -171,6 +171,7 @@ internal class RetroAchievementsGameSessionRunner(
         val connection = NativeConnectionGate()
         var lastRefresh = 0L
         var lastIdle = 0L
+        var cachedProgress: RetroAchievementsLibraryProgress? = null
         var lastAccountCheck = 0L
         var lastLeaderboardRefresh = 0L
         var leaderboards = emptyList<VerifiedLeaderboard>()
@@ -303,6 +304,13 @@ internal class RetroAchievementsGameSessionRunner(
                     if (lastRefresh == 0L || elapsedMillis(lastRefresh, now) >= 1_000L) {
                         val rows = RetroAchievementsNative.gameAchievementRows(session)?.toList().orEmpty()
                         val achievements = rows.mapNotNull(::decodeAchievementRow)
+                        if (!options.spectator && !options.encore && !options.unofficial) {
+                            val progress = RetroAchievementsLibraryProgress.from(achievements)
+                            if (progress != null && progress != cachedProgress) {
+                                runCatching { progress.store(context, credentials.username, md5) }
+                                cachedProgress = progress
+                            }
+                        }
                         val notices = rows.mapNotNull(::decodeCompatibilityNotice).distinct().take(3)
                         if (lastLeaderboardRefresh == 0L ||
                             elapsedMillis(lastLeaderboardRefresh, now) >= 5_000L

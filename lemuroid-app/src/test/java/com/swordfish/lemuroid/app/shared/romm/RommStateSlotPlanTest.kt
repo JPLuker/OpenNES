@@ -93,6 +93,9 @@ class RommStateSlotPlanTest {
     @Test
     fun `timestamps are read as UTC`() {
         assertEquals(1_794_650_400_000L, RommStateSlotPlan.parseUtcMillis("2026-11-14T10:00:00Z"))
+        assertEquals(1_794_650_400_375L, RommStateSlotPlan.parseUtcMillis("2026-11-14T11:00:00.375+01:00"))
+        assertEquals(1_794_650_400_375L, RommStateSlotPlan.parseUtcMillis("2026-11-14 10:00:00.375"))
+        assertNull(RommStateSlotPlan.parseUtcMillis("2026-13-40T10:00:00Z"))
         assertNull(RommStateSlotPlan.parseUtcMillis("soon"))
     }
 }

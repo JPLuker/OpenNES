@@ -2,6 +2,8 @@ package com.swordfish.lemuroid.app.shared.romm
 
 import android.content.Context
 import android.util.AtomicFile
+import com.swordfish.lemuroid.app.shared.game.GameProcessLock
+import com.swordfish.lemuroid.common.kotlin.writeBytesAtomic
 import com.swordfish.lemuroid.lib.library.CoreID
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import com.swordfish.lemuroid.lib.saves.SaveState
@@ -59,6 +61,7 @@ internal object RommStateSlotSync {
                     val key = "${rom.id}:$slot"
                     try {
                         val local = if (hasLocal) states.getSlotSave(game, CoreID.FCEUMM, slot - 1) else null
+                        check(!hasLocal || local != null) { "Existing slot could not be read" }
                         val localMd5 = local?.let { RommLocalSaveFiles.md5(it.state) }
                         var action = RommStateSlotPlan.plan(localMd5, server?.stamp, baselines[key])
                         var fetched: ByteArray? = null
@@ -90,14 +93,24 @@ internal object RommStateSlotSync {
                             RommStateSlotPlan.Action.DOWNLOAD -> {
                                 val bytes = fetched ?: client.downloadSlotState(connection, server!!.id)
                                 withContext(Dispatchers.IO) {
-                                    local?.let { keepReplaced(app, game, slot, it.state) }
+                                    GameProcessLock.withNoGameRunning(app) {
+                                        val current = states.getSlotSave(game, CoreID.FCEUMM, slot - 1)
+                                        val exists = states.getSavedSlotsInfo(game, CoreID.FCEUMM)[slot - 1].exists
+                                        check(!exists || current != null) { "Existing slot could not be read" }
+                                        check(current?.state?.let(RommLocalSaveFiles::md5) == localMd5) {
+                                            "Local slot changed during sync"
+                                        }
+                                        current?.let { keepReplaced(app, game, slot, it.state) }
+                                        states.setSlotSave(
+                                            game,
+                                            SaveState(bytes, SaveState.Metadata()),
+                                            CoreID.FCEUMM,
+                                            slot - 1,
+                                        )
+                                        val saved = states.getSlotSave(game, CoreID.FCEUMM, slot - 1)
+                                        check(saved != null && saved.state.contentEquals(bytes))
+                                    }
                                 }
-                                states.setSlotSave(
-                                    game,
-                                    SaveState(bytes, SaveState.Metadata()),
-                                    CoreID.FCEUMM,
-                                    slot - 1,
-                                )
                                 baselines[key] =
                                     RommStateSlotPlan.Baseline(
                                         RommLocalSaveFiles.md5(bytes),
@@ -128,8 +141,10 @@ internal object RommStateSlotSync {
         bytes: ByteArray,
     ) {
         val dir = File(app.noBackupFilesDir, REPLACED_DIR)
-        if (!dir.mkdirs() && !dir.isDirectory) return
-        runCatching { File(dir, "game-${game.id}-slot$slot.state").writeBytes(bytes) }
+        check(dir.isDirectory || dir.mkdirs())
+        val backup = File(dir, "game-${game.id}-slot$slot.state")
+        backup.writeBytesAtomic(bytes)
+        check(backup.readBytes().contentEquals(bytes)) { "Slot backup failed verification" }
     }
 
     private fun readBaselines(

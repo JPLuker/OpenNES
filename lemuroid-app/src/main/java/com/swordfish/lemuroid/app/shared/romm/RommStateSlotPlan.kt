@@ -2,9 +2,10 @@ package com.swordfish.lemuroid.app.shared.romm
 
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.Calendar
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.ZoneOffset
 import java.util.Locale
-import java.util.TimeZone
 
 /**
  * Decides what to do with one of the four save-state slots of one game.
@@ -73,7 +74,6 @@ internal object RommStateSlotPlan {
     }
 
     private val slotSuffix = Regex("""\.state([1-4])$""", RegexOption.IGNORE_CASE)
-    private val timestamp = Regex("""^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})""")
 
     /** The newest usable state per (ROM, slot) from RomM's `/api/states` list. */
     fun parseRemote(json: String): Map<Pair<Int, Int>, Remote> {
@@ -103,14 +103,10 @@ internal object RommStateSlotPlan {
         return Remote(id, romId, slot, "$id|$updated|$size", parseUtcMillis(updated))
     }
 
-    /** RomM sends UTC timestamps; only whole seconds matter here. */
+    /** Older servers omit the offset on UTC values. Keep fractional seconds when comparing slots. */
     fun parseUtcMillis(text: String): Long? {
-        val match = timestamp.find(text) ?: return null
-        val (year, month, day, hour, minute, second) = match.destructured
-        return Calendar.getInstance(TimeZone.getTimeZone("UTC")).run {
-            clear()
-            set(year.toInt(), month.toInt() - 1, day.toInt(), hour.toInt(), minute.toInt(), second.toInt())
-            timeInMillis
-        }
+        val iso = text.trim().replace(' ', 'T')
+        return runCatching { OffsetDateTime.parse(iso).toInstant().toEpochMilli() }.getOrNull()
+            ?: runCatching { LocalDateTime.parse(iso).toInstant(ZoneOffset.UTC).toEpochMilli() }.getOrNull()
     }
 }

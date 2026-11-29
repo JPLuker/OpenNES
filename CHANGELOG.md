@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Protect local saves and state slots during RomM transfers, retry partial background sync, release external-controller inputs on disconnect, respect audio focus, and show last-played achievement counts in game details.
+
 - Gameplay position and scale now have independent portrait and landscape settings. Transport buttons follow touch feedback on press and release, and their positions can be reset separately. D-pad calibration can be toggled without clearing its adjustments.
 
 - Phase 1 restores larger D-pad and A/B artwork within the existing button bounds, adds a direct Resume action to in-game Settings, keeps remote-only covers shaded during connection changes, and cleans catalogue suffixes in RomM display names.

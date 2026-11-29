@@ -38,17 +38,21 @@ class RommSaveSyncWork(context: Context, params: WorkerParameters) :
         if (!RommTwoWaySync.isEnabled(applicationContext)) return Result.success()
         if (inputData.getBoolean(AFTER_GAME, false) && !waitForGameProcessToEnd()) {
             // The game is still shutting down (or was reopened); try again shortly.
-            return if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.success()
+            return if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.failure()
         }
-        if (inputData.getBoolean(ONLY_IF_DUE, false)) {
+        if (runAttemptCount == 0 && inputData.getBoolean(ONLY_IF_DUE, false)) {
             val last = RommTwoWaySync.lastRunAtMillis(applicationContext)
             if (last != null && System.currentTimeMillis() - last in 0 until MIN_INTERVAL_MS) return Result.success()
         }
         val games = db.gameDao().selectAllNesGames()
-        return when (RommTwoWaySync.syncAll(applicationContext, games)) {
-            // A network problem is retried by WorkManager with backoff.
-            is RommTwoWaySync.Outcome.Failed -> if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.success()
-            else -> Result.success()
+        val outcome = RommTwoWaySync.syncAll(applicationContext, games)
+        val incomplete =
+            outcome is RommTwoWaySync.Outcome.Failed ||
+                (outcome is RommTwoWaySync.Outcome.Done && outcome.run.failed > 0)
+        return when {
+            !incomplete -> Result.success()
+            runAttemptCount < MAX_RETRIES -> Result.retry()
+            else -> Result.failure()
         }
     }
 

@@ -3,6 +3,7 @@ package com.swordfish.lemuroid.app.shared.game
 import android.app.Activity
 import android.content.Intent
 import android.content.SharedPreferences
+import android.media.AudioManager
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.KeyEvent
@@ -93,6 +94,37 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     // must not inflate the playtime shown on the OpenNES library shelves.
     private var foregroundPlaySession = ForegroundPlaySession()
     private var finishTriggered = false
+    private var wantsSound = true
+    private var foregroundAudio = false
+    private var hasAudioFocus = false
+    private val audioManager by lazy { getSystemService(AUDIO_SERVICE) as AudioManager }
+    private val focusListener =
+        AudioManager.OnAudioFocusChangeListener { change ->
+            hasAudioFocus = foregroundAudio && change == AudioManager.AUDIOFOCUS_GAIN
+            applyGameAudio()
+        }
+
+    private fun applyGameAudio() {
+        if (::baseGameScreenViewModel.isInitialized) {
+            baseGameScreenViewModel.retroGameView.retroGameView?.audioEnabled = wantsSound && hasAudioFocus
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun updateAudioFocus() {
+        hasAudioFocus =
+            if (foregroundAudio && wantsSound) {
+                audioManager.requestAudioFocus(
+                    focusListener,
+                    AudioManager.STREAM_MUSIC,
+                    AudioManager.AUDIOFOCUS_GAIN,
+                ) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            } else {
+                audioManager.abandonAudioFocus(focusListener)
+                false
+            }
+        applyGameAudio()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -130,6 +162,11 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         }
 
         baseGameScreenViewModel = viewModel
+        wantsSound = savedInstanceState?.getBoolean(STATE_SOUND_ENABLED, true) ?: true
+        lifecycleScope.launch {
+            viewModel.retroGameView.retroGameViewFlow()
+            applyGameAudio()
+        }
 
         val initialCloseSequence = GameService.closeRequests.value
         lifecycleScope.launch {
@@ -235,7 +272,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                 this.putExtra(GameMenuContract.EXTRA_SYSTEM_CORE_CONFIG, systemCoreConfig)
                 this.putExtra(
                     GameMenuContract.EXTRA_AUDIO_ENABLED,
-                    baseGameScreenViewModel.retroGameView.retroGameView?.audioEnabled,
+                    wantsSound,
                 )
                 this.putExtra(GameMenuContract.EXTRA_FAST_FORWARD_SUPPORTED, system.fastForwardSupport)
                 this.putExtra(GameMenuContract.EXTRA_REWIND_AVAILABLE, baseGameScreenViewModel.canRewind())
@@ -298,6 +335,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     }
 
     override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        if (!::baseGameScreenViewModel.isInitialized) return super.onGenericMotionEvent(event)
         val handled = baseGameScreenViewModel.sendMotionEvent(event)
         if (handled) {
             return true
@@ -309,6 +347,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
+        if (!::baseGameScreenViewModel.isInitialized) return super.onKeyDown(keyCode, event)
         val handled = baseGameScreenViewModel.sendKeyEvent(keyCode, event)
         if (handled) {
             return true
@@ -320,6 +359,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
+        if (!::baseGameScreenViewModel.isInitialized) return super.onKeyUp(keyCode, event)
         val handled = baseGameScreenViewModel.sendKeyEvent(keyCode, event)
         if (handled) {
             return true
@@ -383,10 +423,16 @@ abstract class BaseGameActivity : ImmersiveActivity() {
 
     override fun onResume() {
         super.onResume()
+        foregroundAudio = ::baseGameScreenViewModel.isInitialized
+        if (foregroundAudio) updateAudioFocus()
         foregroundPlaySession.resume(SystemClock.elapsedRealtime())
     }
 
     override fun onPause() {
+        if (foregroundAudio) {
+            foregroundAudio = false
+            updateAudioFocus()
+        }
         foregroundPlaySession.pause(SystemClock.elapsedRealtime())
         super.onPause()
     }
@@ -395,6 +441,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
         // A rotation replaces the Activity, not the NES session. Carry the
         // accumulated foreground time across recreation without counting
         // the time spent behind menus or in the Android background.
+        outState.putBoolean(STATE_SOUND_ENABLED, wantsSound)
         outState.putLong(STATE_SESSION_DURATION_MILLIS, currentPlayDuration())
         super.onSaveInstanceState(outState)
     }
@@ -415,7 +462,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     }
 
     override fun onDestroy() {
-        if (!isChangingConfigurations) {
+        if (::baseGameScreenViewModel.isInitialized && !isChangingConfigurations) {
             GameService.requestTermination()
         }
         super.onDestroy()
@@ -458,13 +505,8 @@ abstract class BaseGameActivity : ImmersiveActivity() {
                 baseGameScreenViewModel.retroGameView.retroGameView?.changeDisk(index)
             }
             if (data?.hasExtra(GameMenuContract.RESULT_ENABLE_AUDIO) == true) {
-                baseGameScreenViewModel.retroGameView.retroGameView?.apply {
-                    this.audioEnabled =
-                        data.getBooleanExtra(
-                            GameMenuContract.RESULT_ENABLE_AUDIO,
-                            true,
-                        )
-                }
+                wantsSound = data.getBooleanExtra(GameMenuContract.RESULT_ENABLE_AUDIO, true)
+                updateAudioFocus()
             }
             if (data?.hasExtra(GameMenuContract.RESULT_ENABLE_FAST_FORWARD) == true) {
                 baseGameScreenViewModel.retroGameView.retroGameView?.apply {
@@ -491,6 +533,7 @@ abstract class BaseGameActivity : ImmersiveActivity() {
     }
 
     companion object {
+        private const val STATE_SOUND_ENABLED = "opennes_sound_enabled"
         private const val STATE_SESSION_DURATION_MILLIS = "opennes_session_duration_millis"
 
         const val DIALOG_REQUEST = 100

@@ -110,6 +110,9 @@ import com.google.accompanist.drawablepainter.rememberDrawablePainter
 import com.swordfish.lemuroid.R
 import com.swordfish.lemuroid.app.mobile.feature.main.OpenNesStartupGate
 import com.swordfish.lemuroid.app.mobile.feature.romm.RommGameDetailsSheet
+import com.swordfish.lemuroid.app.shared.achievements.NesRetroAchievementsHash
+import com.swordfish.lemuroid.app.shared.achievements.RetroAchievementsLibraryProgress
+import com.swordfish.lemuroid.app.shared.achievements.RetroAchievementsNativeAccountStore
 import com.swordfish.lemuroid.app.shared.covers.CoverUtils
 import com.swordfish.lemuroid.app.shared.covers.NesArtwork
 import com.swordfish.lemuroid.app.shared.covers.NesBoxArtUrls
@@ -127,9 +130,12 @@ import com.swordfish.lemuroid.app.utils.android.ComposableLifecycle
 import com.swordfish.lemuroid.common.displayDetailsSettingsScreen
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import com.swordfish.lemuroid.lib.library.metadata.GameMetadata
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Original OpenNES home palette. The rest of the application will adopt these in M2. */
 private const val NES_BOX_ART_ASPECT_RATIO = 5f / 7.125f
@@ -942,6 +948,21 @@ private fun GameDetailsSheet(
     var matchFailed by remember(game.id) { mutableStateOf(false) }
     val detailsScroll = rememberScrollState()
     val context = LocalContext.current.applicationContext
+    var achievements by remember(game.fileUri) { mutableStateOf<RetroAchievementsLibraryProgress?>(null) }
+    LaunchedEffect(game.fileUri) {
+        achievements =
+            withContext(Dispatchers.IO) {
+                try {
+                    val account = RetroAchievementsNativeAccountStore(context).load() ?: return@withContext null
+                    val identity = NesRetroAchievementsHash.forGame(context, game)
+                    RetroAchievementsLibraryProgress.read(context, account.username, identity.md5)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
+                }
+            }
+    }
     val launchModeStore = remember(context) { NesRomLaunchModeStore(context) }
     var wantsHardcore by remember(game.fileUri) { mutableStateOf(launchModeStore.wantsHardcore(game.fileUri)) }
     val compactGameDetails =
@@ -1144,6 +1165,18 @@ private fun GameDetailsSheet(
                             color = LibraryColors.muted,
                             fontSize = 13.sp,
                         )
+                        achievements?.let { progress ->
+                            Text(
+                                text =
+                                    stringResource(
+                                        R.string.opennes_library_achievements,
+                                        progress.earned,
+                                        progress.total,
+                                    ),
+                                color = LibraryColors.muted,
+                                fontSize = 13.sp,
+                            )
+                        }
                     }
                 }
 

@@ -21,9 +21,10 @@ package com.swordfish.lemuroid.common.kotlin
 
 import android.util.AtomicFile
 import androidx.documentfile.provider.DocumentFile
-import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileOutputStream
+import java.io.FilterOutputStream
 import java.io.InputStream
 import java.io.PushbackInputStream
 import java.security.MessageDigest
@@ -108,15 +109,18 @@ private fun readBytesUncompressedStream(inputStream: InputStream): ByteArray =
     }
 
 /** Write bytes to file using AtomicFile to prevent corruption. */
-fun File.writeBytesAtomic(data: ByteArray) {
-    val atomicFile = AtomicFile(this)
-    val outputStream = atomicFile.startWrite()
+fun File.writeBytesAtomic(data: ByteArray) = writeAtomic { it.write(data) }
+
+private inline fun File.writeAtomic(write: (FileOutputStream) -> Unit) {
+    val atomic = AtomicFile(this)
+    val output = atomic.startWrite()
     try {
-        outputStream.use { it.write(data) }
-        atomicFile.finishWrite(outputStream)
-    } catch (e: Throwable) {
-        atomicFile.failWrite(outputStream)
-        throw e
+        write(output)
+        output.fd.sync()
+        atomic.finishWrite(output)
+    } catch (failure: Throwable) {
+        atomic.failWrite(output)
+        throw failure
     }
 }
 
@@ -127,34 +131,19 @@ fun File.readTextAtomic(): String {
 }
 
 /** Write text to file using AtomicFile. */
-fun File.writeTextAtomic(text: String) {
-    val atomicFile = AtomicFile(this)
-    val outputStream = atomicFile.startWrite()
-    try {
-        outputStream.writer().use { it.write(text) }
-        atomicFile.finishWrite(outputStream)
-    } catch (e: Throwable) {
-        atomicFile.failWrite(outputStream)
-        throw e
-    }
-}
+fun File.writeTextAtomic(text: String) = writeBytesAtomic(text.toByteArray(Charsets.UTF_8))
 
-/** Write bytes to file using GZIP compression via AtomicFile. */
-fun File.writeBytesCompressedAtomic(array: ByteArray) {
-    val atomicFile = AtomicFile(this)
-    val outputStream = atomicFile.startWrite()
-    try {
-        ByteArrayInputStream(array).use { input ->
-            GZIPOutputStream(outputStream).use { usedOutput ->
-                input.copyTo(usedOutput)
+/** Finish GZIP before syncing the still-open descriptor. */
+fun File.writeBytesCompressedAtomic(array: ByteArray) =
+    writeAtomic { output ->
+        val sink =
+            object : FilterOutputStream(output) {
+                override fun close() = flush()
+
+                override fun write(bytes: ByteArray, offset: Int, length: Int) = output.write(bytes, offset, length)
             }
-        }
-        atomicFile.finishWrite(outputStream)
-    } catch (e: Throwable) {
-        atomicFile.failWrite(outputStream)
-        throw e
+        GZIPOutputStream(sink).use { it.write(array) }
     }
-}
 
 /** Read bytes using AtomicFile. If the file is compressed with GZIP the uncompressed data is returned. */
 fun File.readBytesUncompressedAtomic(): ByteArray {

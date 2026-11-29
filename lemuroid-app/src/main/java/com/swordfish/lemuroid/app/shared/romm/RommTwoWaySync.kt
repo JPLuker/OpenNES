@@ -586,16 +586,18 @@ internal object RommTwoWaySync {
             }
         val backups = RommVersionedSaveBackupStore(File(app.noBackupFilesDir, BACKUP_DIR))
         withContext(Dispatchers.IO) {
-            RommLocalSaveFiles.replaceWithDownload(
-                target = target,
-                downloaded = bytes,
-                expectedMd5 = md5,
-                currentMd5 = current,
-                autosaveFiles = RommLocalSaveFiles.autosaveFiles(dirs.getStatesDirectory(), game.fileName),
-                asideDirectory = File(app.noBackupFilesDir, ASIDE_DIR),
-                nowMillis = System.currentTimeMillis(),
-            ) { original ->
-                backups.createVerifiedBackup(romId, original, session.serverFingerprint, session.accountId)
+            GameProcessLock.withNoGameRunning(app) {
+                RommLocalSaveFiles.replaceWithDownload(
+                    target = target,
+                    downloaded = bytes,
+                    expectedMd5 = md5,
+                    currentMd5 = current,
+                    autosaveFiles = RommLocalSaveFiles.autosaveFiles(dirs.getStatesDirectory(), game.fileName),
+                    asideDirectory = File(app.noBackupFilesDir, ASIDE_DIR),
+                    nowMillis = System.currentTimeMillis(),
+                ) { original ->
+                    backups.createVerifiedBackup(romId, original, session.serverFingerprint, session.accountId)
+                }
             }
         }
         // If this fails the phone already holds the save; the next run sees
