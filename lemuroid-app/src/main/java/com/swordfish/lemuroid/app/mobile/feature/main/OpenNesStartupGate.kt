@@ -43,6 +43,7 @@ object OpenNesStartupGate {
      * after Android may have dropped the decoded images.
      */
     fun beginHandoff() {
+        remoteReady.value = false
         coversReady.value = false
         coverProgressState.value = CoverProgress(0, 0)
     }
