@@ -109,7 +109,7 @@ internal fun RommGameDetailsSheet(
                             letterSpacing = 1.sp,
                         )
                         Text(
-                            rom.name,
+                            rom.displayName,
                             color = foreground,
                             fontWeight = FontWeight.Bold,
                             fontSize = 21.sp,

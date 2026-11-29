@@ -38,8 +38,9 @@ internal object RommCoverBackfill {
         return local.mapNotNull { game ->
             val rom = byFile[key(game.fileName)] ?: return@mapNotNull null
             val name =
-                rom.name.trim().takeIf {
-                    game.customName == null && it.isNotBlank() && it != rom.fileName && it != game.displayName
+                rom.displayName.takeIf {
+                    game.customName == null && it.isNotBlank() &&
+                        rom.name.trim() != rom.fileName && it != game.displayName
                 }
             val genre = rom.genres.joinToString(", ").takeIf { game.genre.isNullOrBlank() && it.isNotBlank() }
             val description = rom.description?.takeIf { game.description.isNullOrBlank() && it.isNotBlank() }

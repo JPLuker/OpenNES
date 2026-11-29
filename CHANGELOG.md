@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Phase 1 restores larger D-pad and A/B artwork within the existing button bounds, adds a direct Resume action to in-game Settings, keeps remote-only covers shaded during connection changes, and cleans catalogue suffixes in RomM display names.
+
 - **Opening screen waits for every cover (2026-11-15):** it now stays until all box art in the library has loaded, local and RomM (previously the first 30 RomM covers, with an 8 s limit), showing "Loading box art · 12 of 48". Covers load 8 at a time. A 20 s limit keeps an offline server from holding it.
 
 - **RetroAchievements options (2026-11-15, no device test yet):** Settings → RetroAchievements now has Encore mode, Unofficial achievements and Spectator mode (applied when a game starts), and Notification switches for unlocks, the session-start banner, progress, leaderboards and on-screen trackers. The in-game Achievements screen shows how many frames the achievements client has checked this session, to confirm it is evaluating the game.

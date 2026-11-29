@@ -204,18 +204,11 @@ fun HomeScreen(
         }
 
     LaunchedEffect(Unit) {
-        try {
-            RommLibraryCatalog.refresh(context.applicationContext)
-            RommLibraryCatalog.checkConnectivity(context.applicationContext)
-        } finally {
-            OpenNesStartupGate.markRemoteReady()
-        }
-        // The loading screen stays until the first shelves' covers are ready.
-        try {
-            viewModel.prepareStartupCovers()
-        } finally {
-            OpenNesStartupGate.markCoversReady()
-        }
+        RommLibraryCatalog.refresh(context.applicationContext)
+        RommLibraryCatalog.checkConnectivity(context.applicationContext)
+        OpenNesStartupGate.markRemoteReady()
+        viewModel.prepareStartupCovers()
+        OpenNesStartupGate.markCoversReady()
         // Only while the library is visible; no background connection service.
         while (true) {
             delay(60_000L)
@@ -563,14 +556,8 @@ private fun OpenNesLibrary(
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
-                                            // Not on this phone: grayed out (more when RomM is offline).
-                                            .alpha(
-                                                when {
-                                                    game.id >= 0 -> 1f
-                                                    romm.serverReachable == true -> 0.5f
-                                                    else -> 0.35f
-                                                },
-                                            )
+                                            // A remote-only cover has the same shade from its first frame.
+                                            .alpha(if (game.id < 0) 0.5f else 1f)
                                             .clickable { onGameDetailsClick(game) },
                                 )
                                 // A game that is only on the RomM server is

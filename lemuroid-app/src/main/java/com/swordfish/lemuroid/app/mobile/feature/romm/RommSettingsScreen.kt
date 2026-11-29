@@ -636,13 +636,13 @@ fun RommSettingsScreen(
                                         }
                                     },
                                     onImport = {
-                                        perform("Importing " + rom.name) {
+                                        perform("Importing " + rom.displayName) {
                                             val connection =
                                                 withContext(Dispatchers.IO) {
                                                     store.load() ?: error("Reconnect to RomM")
                                                 }
                                             client.importIntoSelectedNesFolder(context, connection, rom)
-                                            status = context.getString(R.string.opennes_romm_imported, rom.name)
+                                            status = context.getString(R.string.opennes_romm_imported, rom.displayName)
                                         }
                                     },
                                 )
@@ -663,7 +663,7 @@ fun RommSettingsScreen(
             val game = selectedSaveGame
             if (configured && saves != null && game != null) {
                 OpenNesSettingsGroup(
-                    title = { Text(stringResource(R.string.opennes_romm_save_backups_for, game.name)) },
+                    title = { Text(stringResource(R.string.opennes_romm_save_backups_for, game.displayName)) },
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -1244,7 +1244,7 @@ private fun RommGameRow(
 
 @Composable
 private fun RommGameName(game: RommApiClient.Rom) {
-    Text(game.name, fontWeight = FontWeight.SemiBold)
+    Text(game.displayName, fontWeight = FontWeight.SemiBold)
     game.description?.takeIf { it.isNotBlank() }?.let { summary ->
         Text(
             summary,

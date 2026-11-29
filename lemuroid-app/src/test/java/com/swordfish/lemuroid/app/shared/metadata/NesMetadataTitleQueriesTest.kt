@@ -8,6 +8,13 @@ import org.junit.Test
 
 class NesMetadataTitleQueriesTest {
     @Test
+    fun displayTitlesStripOnlyKnownTrailingCatalogueTags() {
+        assertEquals("The Quest", NesGameTitle.clean("Quest, The (Data East) (Japan, USA) (Rev A).nes"))
+        assertEquals("Adventure (Part II)", NesGameTitle.clean("Adventure (Part II) (JP-US)"))
+        assertEquals("Adventure (Japan, Part II)", NesGameTitle.clean("Adventure (Japan, Part II)"))
+    }
+
+    @Test
     fun localCatalogueSearchHandlesReorderedAndBundledTitles() {
         assertTrue(NesGameTitle.searchVariants("Simpsons, The (USA)").contains("The Simpsons"))
         assertTrue(

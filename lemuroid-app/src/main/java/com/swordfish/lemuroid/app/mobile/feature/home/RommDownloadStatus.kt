@@ -76,7 +76,7 @@ internal fun RommDownloadStatus(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        rom.name,
+                        rom.displayName,
                         color = Color(0xFFF2EDE6),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,

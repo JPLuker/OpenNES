@@ -55,7 +55,17 @@ class RommCoverBackfillTest {
     @Test
     fun `RomM's name and details fill in but never replace the player's own`() {
         val kirby =
-            RommApiClient.Rom(7, 1, "Kirby's Adventure", "k.nes", 1L, null, "A pink hero.", null, listOf("Platform"))
+            RommApiClient.Rom(
+                7,
+                1,
+                "Kirby's Adventure (Nintendo) (USA)",
+                "k.nes",
+                1L,
+                null,
+                "A pink hero.",
+                null,
+                listOf("Platform"),
+            )
         val plain = RommCoverBackfill.LocalGame(1, "k.nes", null, null, displayName = "Kirby's Adventure Rev PRG1")
         assertEquals(
             mapOf(1 to RommCoverBackfill.Details("Kirby's Adventure", "Platform", "A pink hero.")),

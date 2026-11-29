@@ -333,7 +333,7 @@ class GameMenuActivity : RetrogradeComponentActivity() {
                         )
                     }
                 }
-                if (currentRoute == GameMenuRoute.ACHIEVEMENTS || currentRoute == GameMenuRoute.CHEATS) {
+                if (currentRoute.showsResumeFooter()) {
                     Button(
                         onClick = { onResult { } },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),

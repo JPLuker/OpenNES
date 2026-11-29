@@ -56,6 +56,8 @@ enum class GameMenuRoute(
     ),
     ;
 
+    fun showsResumeFooter(): Boolean = this == OPTIONS || this == ACHIEVEMENTS || this == CHEATS
+
     fun canGoBack(): Boolean {
         return parent != null
     }

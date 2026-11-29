@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -39,11 +38,11 @@ fun NesCrossForeground(directionState: State<Offset>) {
     val opacity = LocalLemuroidPadTheme.current.opacity
     val minimal = LocalNesLandscapeMinimal.current
 
-    Canvas(modifier = Modifier.fillMaxSize().padding(2.dp)) {
+    Canvas(modifier = Modifier.fillMaxSize()) {
         val cx = size.width * 0.5f
         val cy = size.height * 0.5f
-        val arm = size.minDimension * 0.165f
-        val reach = size.minDimension * 0.455f
+        val reach = (size.minDimension / 2f - 1.dp.toPx()).coerceAtLeast(0f)
+        val arm = reach * 0.36f
         val strokeWidth = 2.dp.toPx()
         val path =
             Path().apply {
@@ -190,9 +189,9 @@ fun NesFaceButtonForeground(
                 },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.fillMaxSize().padding(4.dp)) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
             val center = Offset(size.width / 2f, size.height / 2f)
-            val radius = (size.minDimension * 0.44f).coerceAtLeast(0f)
+            val radius = size.minDimension / 2f
             drawCircle(
                 color = palette.outline.copy(alpha = if (minimal) 0.42f * opacity else opacity),
                 radius = radius,

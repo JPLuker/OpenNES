@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import com.swordfish.lemuroid.BuildConfig
 import com.swordfish.lemuroid.app.shared.library.LibraryIndexScheduler
+import com.swordfish.lemuroid.lib.library.metadata.NesGameTitle
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -48,7 +49,10 @@ class RommApiClient {
         val description: String? = null,
         val coverUrl: String? = null,
         val genres: List<String> = emptyList(),
-    )
+    ) {
+        val displayName: String
+            get() = NesGameTitle.clean(name)
+    }
 
     enum class ImportStage {
         CONNECTING,
