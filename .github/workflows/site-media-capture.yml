@@ -1,0 +1,59 @@
+name: Capture OpenNES website media
+on:
+  push:
+    branches: [site-media-capture]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - name: Get the public development build
+        run: |
+          curl --fail --retry 2 -sSL https://github.com/JPLuker/OpenNES/releases/download/dev-latest/OpenNES-debug.apk -o app.apk
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Capture the installed app on a clean emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            mkdir -p capture
+            adb install app.apk
+            adb shell wm size 720x1280
+            adb shell wm density 280
+            adb shell cmd statusbar expand-notifications || true
+            adb shell cmd statusbar collapse || true
+            adb shell input keyevent KEYCODE_WAKEUP
+            adb shell wm dismiss-keyguard
+            adb shell monkey -p com.jpluker.opennes.debug -c android.intent.category.LAUNCHER 1
+            sleep 4
+            adb exec-out screencap -p > capture/home.png
+            adb shell uiautomator dump /sdcard/home.xml
+            adb pull /sdcard/home.xml capture/home.xml
+            adb shell nohup screenrecord --size 540x960 --time-limit 14 /sdcard/opennes.mp4 >/tmp/opennes-record.log 2>&1 &
+            python3 -c 'import re,subprocess,xml.etree.ElementTree as E; x=E.parse("capture/home.xml"); n=next((n for n in x.iter("node") if any(n.get(k,"").lower()=="settings" for k in ("text","content-desc"))),None); b=list(map(int,re.findall(r"\d+",n.get("bounds")))) if n is not None else []; b and subprocess.run(["adb","shell","input","tap",str((b[0]+b[2])//2),str((b[1]+b[3])//2)],check=True)'
+            sleep 4
+            adb exec-out screencap -p > capture/settings.png
+            adb shell uiautomator dump /sdcard/settings.xml
+            adb pull /sdcard/settings.xml capture/settings.xml
+            adb shell input swipe 340 1080 340 480 450
+            sleep 3
+            adb exec-out screencap -p > capture/settings-more.png
+            sleep 9
+            adb pull /sdcard/opennes.mp4 capture/opennes.mp4 || true
+      - name: Save capture for visual review
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: opennes-site-capture
+          path: capture/
+          retention-days: 2
