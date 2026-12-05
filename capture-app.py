@@ -69,21 +69,24 @@ for index,name in enumerate(['Lan','Tobu','Lan Master','Tobu NES']):
         root,words=dump()
     if 'Your Library' in words: continue
     if 'Allow' in words: click(root,'Allow');root,words=dump()
+
     shot('game')
-    click(root,'Start')
-    root,words=dump()
+    def hit(x,y,ms=155):
+        adb('shell','input','touchscreen','swipe',str(x),str(y),str(x),str(y),str(ms))
+        time.sleep(1.6)
+    hit(646,824)
     shot('gameplay')
-    if not click(root,'Menu','Game menu','Open game menu','Pause','Open menu'):
-        adb('shell','input','tap','647','1072')
-        time.sleep(2)
-        root,words=dump()
-        if 'Edit Controls' not in words and 'Edit touch controls' not in words: back()
-    shot('game-menu')
+    hit(646,1206)
     root,words=dump()
-    if click(root,'Achievements','RetroAchievements','Game Achievements'):
-        shot('ra-game')
-        back()
-    if go('Edit Controls','Edit touch controls','Edit controls'):
+    if 'Edit Controls' not in words and 'Edit touch controls' not in words:
+        hit(646,1206,225)
+        root,words=dump()
+    shot('game-menu')
+    if click(root,'Edit Controls','Edit touch controls','Edit controls'):
+        time.sleep(3)
         shot('editor')
-        if go('Fine-tune','Fine tune','Sliders'): shot('fine-tune')
+        root,words=dump()
+        if click(root,'Fine-tune','Fine tune','Sliders'):
+            time.sleep(2)
+            shot('fine-tune')
         break
