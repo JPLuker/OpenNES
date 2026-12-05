@@ -58,6 +58,9 @@ for index,name in enumerate(['Lan','Tobu','Lan Master','Tobu NES']):
     time.sleep(2)
     shot(f'launch-{index}')
     root,words=dump()
+    if 'Got it' in words:
+        click(root,'Got it')
+        root,words=dump()
     if 'Make your controller yours' in words:
         shot('controller-guide')
         if not click(root,'Save controller & continue','Save and continue','Continue','Done'):
@@ -67,11 +70,17 @@ for index,name in enumerate(['Lan','Tobu','Lan Master','Tobu NES']):
     if 'Your Library' in words: continue
     if 'Allow' in words: click(root,'Allow');root,words=dump()
     shot('game')
+    click(root,'Start')
+    root,words=dump()
+    shot('gameplay')
     if not click(root,'Menu','Game menu','Open game menu','Pause','Open menu'):
-        back()
+        adb('shell','input','tap','647','1072')
+        time.sleep(2)
+        root,words=dump()
+        if 'Edit Controls' not in words and 'Edit touch controls' not in words: back()
     shot('game-menu')
     root,words=dump()
-    if click(root,'Achievements','RetroAchievements'):
+    if click(root,'Achievements','RetroAchievements','Game Achievements'):
         shot('ra-game')
         back()
     if go('Edit Controls','Edit touch controls','Edit controls'):
