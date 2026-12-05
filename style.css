@@ -39,19 +39,27 @@
 @media(max-width:46rem){.hero-media video{max-height:23rem}}
 .hero-pad{margin:0;display:grid;place-items:center;padding:clamp(0rem,1vw,1rem);min-width:0}
 .hero-pad img{width:min(100%,34rem);height:auto;border-radius:4% / 9%;box-shadow:0 6px 0 #29252b,0 18px 26px #5a413e45}
-.game-gallery{min-width:0;width:min(100%,31rem);justify-self:center}
-.gallery-track{display:flex;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;border:2px solid #283b39;border-radius:.65rem;background:#203331}
-.gallery-track figure{margin:0;flex:0 0 100%;min-width:0;scroll-snap-align:start;overflow:hidden}
-.gallery-track img{display:block;width:100%;height:auto;image-rendering:pixelated}
-.gallery-track figcaption{color:white;padding:.55rem .7rem;font-size:.76rem;min-height:3.4em}
-.gallery-track a{color:#ffe39f}
-.gallery-actions:not([hidden]){display:flex;align-items:center;justify-content:center;gap:.55rem;margin-top:.6rem}
-.gallery-actions button{min-height:2.75rem;min-width:2.75rem;padding:.2rem .68rem;color:#252932;background:#fffcf5;border:1px solid #586866;border-radius:.3rem;font:800 .91rem system-ui;cursor:pointer}
-.gallery-actions button:focus-visible,.gallery-track:focus-visible{outline:3px solid #53313c;outline-offset:3px}
-.gallery-actions output{min-width:3rem;text-align:center;font-size:.85rem}
 .achievement-art{width:min(100%,33rem);justify-self:center;margin:0;display:grid;grid-template-columns:1.05fr .92fr;gap:.5rem;align-items:center;padding:.75rem}
 .achievement-art img{width:100%;height:auto;border:2px solid #4b344a;border-radius:.66rem;box-shadow:.1rem .43rem 1rem #331d324b}
 .achievement-art img:first-child{transform:rotate(-6deg)}
 .achievement-art img:nth-child(2){transform:rotate(6deg)}
 .achievement-art figcaption{grid-column:1 / -1;text-align:center;font-size:.8rem;color:var(--muted);margin-top:.55rem}
-@media(max-width:46rem){.hero-pad{padding:.3rem 1rem .8rem}.hero-pad img{width:min(100%,25rem)}.game-gallery{width:min(100%,27rem)}}
+@media(max-width:46rem){.hero-pad{padding:.3rem 1rem .8rem}.hero-pad img{width:min(100%,25rem)}}
+
+.edit-path{margin-top:.7rem}
+.library-copy{margin-bottom:clamp(1.25rem,4vw,2.3rem)}
+.game-ribbon{overflow:hidden;background:#203331;border-block:3px solid #203331;box-shadow:0 .35rem 0 #193c3630}
+.game-reel{width:100%;display:flex}
+.game-frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:0 0 100%;min-width:0}
+.game-reel[data-motion]{width:200%;animation:game-slide 28s linear infinite;animation-play-state:paused}
+.game-reel[data-motion] .game-frames{flex-basis:50%}
+.game-reel[data-playing="true"]{animation-play-state:running}
+.game-frames figure{margin:0;min-width:0;overflow:hidden}
+.game-frames figure+figure{border-inline-start:2px solid #eaf2ee}
+.game-frames img{display:block;width:100%;height:clamp(7rem,25vw,23rem);object-fit:cover;object-position:center top;image-rendering:pixelated}
+.game-ribbon:focus-visible .game-reel{animation-play-state:paused}
+.game-ribbon:focus-visible{outline:3px solid #632739;outline-offset:-5px}
+@media(hover:hover){.game-ribbon:hover .game-reel{animation-play-state:paused}}
+@keyframes game-slide{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.game-reel[data-motion]{animation:none}}
+.game-credits{color:#56505a;text-align:center;font-size:.75rem;margin-top:.95rem}
