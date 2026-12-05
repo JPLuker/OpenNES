@@ -38,23 +38,6 @@ shot('controller-setup')
 go('Next')
 shot('extras')
 go('Start playing')
-shot('home')
-if go('Settings'):
-    shot('settings')
-    if not go('RetroAchievements'):
-        swipe()
-        hit=go('RetroAchievements')
-    else: hit=True
-    if hit:
-        shot('ra-settings')
-        root,words=dump()
-        if click(root,'Sign in','Log in','Connect account'):
-            shot('ra-sign-in')
-            back()
-        back()
-    back()
-
-shot('before-import')
 if go('Choose NES folder','Choose folder'):
     shot('picker')
     root,words=dump()
@@ -65,30 +48,33 @@ if go('Choose NES folder','Choose folder'):
     if go('Use this folder','USE THIS FOLDER'):
         go('Allow','ALLOW','Confirm')
     time.sleep(8)
+
+adb('shell','pm','grant','com.jpluker.opennes.debug','android.permission.POST_NOTIFICATIONS')
 shot('library')
-root,words=dump()
-for opt in ('Tobu','Tobu.nes','Tobu NES','TOBUNES','Play'):
-    if click(root,opt): break
-time.sleep(5)
-shot('game-open')
-root,words=dump()
-if click(root,'Play','Start','Play game','Launch game','Resume'):
-    time.sleep(5)
+for index,name in enumerate(['Lan','Tobu','Lan Master','Tobu NES']):
+    if not go(name): continue
+    shot(f'details-{index}')
+    if not go('Play','Start','Play game','Launch game','Resume'): continue
+    time.sleep(2)
+    shot(f'launch-{index}')
+    root,words=dump()
+    if 'Make your controller yours' in words:
+        shot('controller-guide')
+        if not click(root,'Save controller & continue','Save and continue','Continue','Done'):
+            swipe()
+            go('Save controller & continue','Save and continue','Continue','Done')
+        root,words=dump()
+    if 'Your Library' in words: continue
+    if 'Allow' in words: click(root,'Allow');root,words=dump()
     shot('game')
-root,words=dump()
-if 'Pick your controller' in words:
-    click(root,'Next','Done','Skip','Skip for now')
-    go('Done','Skip','Skip for now','Start playing')
-    shot('game')
-root,words=dump()
-if not click(root,'Menu','Game menu','Open game menu','Pause','Open menu'):
-    back()
-shot('game-menu')
-root,words=dump()
-if click(root,'Achievements','RetroAchievements'):
-    shot('ra-game')
-    back()
-if go('Edit Controls','Edit touch controls','Edit controls'):
-    shot('editor')
-    if go('Fine-tune','Fine tune','Sliders'):
-        shot('fine-tune')
+    if not click(root,'Menu','Game menu','Open game menu','Pause','Open menu'):
+        back()
+    shot('game-menu')
+    root,words=dump()
+    if click(root,'Achievements','RetroAchievements'):
+        shot('ra-game')
+        back()
+    if go('Edit Controls','Edit touch controls','Edit controls'):
+        shot('editor')
+        if go('Fine-tune','Fine tune','Sliders'): shot('fine-tune')
+        break

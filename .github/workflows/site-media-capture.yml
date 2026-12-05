@@ -38,7 +38,10 @@ jobs:
             adb shell mkdir -p /sdcard/Download/OpenNESDemo
             curl -fsSL https://raw.githubusercontent.com/stevenchadburrow/TobuNES/main/TOBUNES.NES -o Tobu.nes
             adb push Tobu.nes /sdcard/Download/OpenNESDemo/Tobu.nes
+            curl -fsSL https://raw.githubusercontent.com/dbhq-uk/6502/59a2d86a7ccc47826793d1158200e83492d42064/roms/nes/Lan_Master.nes -o Lan.nes
+            adb push Lan.nes /sdcard/Download/OpenNESDemo/Lan.nes
             python3 capture-app.py
+            adb logcat -d -t 1500 > capture/launch-log.txt
       - name: Save capture for visual review
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
