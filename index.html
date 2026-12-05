@@ -22,12 +22,7 @@
 <h1 id="title">Open<span>NES</span></h1>
 <p>A dedicated NES and Famicom emulator for Android.</p>
 </div>
-<figure class="app-media hero-media">
-<video controls playsinline preload="none" poster="opennes-welcome.webp" width="468" height="778" aria-label="OpenNES Android preview walkthrough">
-<source src="opennes-preview.mp4" type="video/mp4">
-<a href="opennes-preview.mp4">Watch the Android preview</a>
-</video><figcaption>Actual app footage: setup, library and settings. No audio.</figcaption>
-</figure>
+<figure class="hero-pad"><img src="opennes-hero-controller.webp" width="576" height="249" alt="OpenNES touch controller with a directional pad and red A and B buttons."></figure>
 </div>
 </section>
 <section class="download" aria-label="Android download"><div class="wrap">
@@ -40,23 +35,33 @@
 <section class="feature-list" id="features" aria-label="OpenNES features">
 <article class="feature-band controls" id="controls"><div class="wrap feature-grid has-media">
 <div class="feature-copy"><div class="label">01 / Controls</div><h2>Fully customizable controllers.</h2>
-<p>Move and resize the D-pad and buttons, adjust individual touch zones, and pick a preset or dial in your own colors. Portrait and landscape keep separate layouts.</p>
-<ul class="feature-tags"><li>Drag to arrange</li><li>Custom colors</li><li>External gamepads</li></ul></div>
+<p>Move and resize the D-pad and buttons, adjust individual touch zones, and pick a preset or dial in your own colors.</p>
+</div>
 <figure class="app-media"><img src="opennes-controller.webp" width="540" height="899" alt="OpenNES Controller look screen, with a live controller preview and landscape settings." loading="lazy"><figcaption>Controller appearance settings in OpenNES</figcaption></figure>
 </div></article>
-<article class="feature-band library" id="library"><div class="wrap feature-grid">
+<article class="feature-band library" id="library"><div class="wrap feature-grid has-media">
 <div class="feature-copy"><div class="label">02 / Game library</div><h2>Your games, offline.</h2>
 <p>Choose a folder with your own NES or Famicom ROMs. Browse your collection and pick up where you left off with local saves. No account needed.</p>
-<ul class="feature-tags"><li>Local folders</li><li>Save states</li><li>Custom covers</li></ul></div>
+</div>
+<div class="game-gallery" role="region" aria-label="Homebrew NES gameplay">
+<div class="gallery-track" tabindex="0" aria-label="Gameplay slides">
+<figure><img src="game-tobu.webp" width="256" height="240" alt="Tobu NES gameplay showing the colorful forest playfield." loading="lazy"><figcaption><a href="https://github.com/stevenchadburrow/TobuNES">Tobu NES</a> · Steven Chad Burrow · <a href="https://github.com/stevenchadburrow/TobuNES/blob/main/LICENSE">Unlicense</a> / CC0 assets</figcaption></figure>
+<figure><img src="game-galactor.webp" width="256" height="240" alt="Galactor gameplay showing ships and projectiles against a black starfield." loading="lazy"><figcaption><a href="https://drludos.itch.io/galactor">Galactor</a> · Dr. Ludos · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> graphics; still from the developer’s gameplay GIF</figcaption></figure>
+<figure><img src="game-lan-master.webp" width="256" height="240" alt="Lan Master level one, a blue board of network cables and computers." loading="lazy"><figcaption><a href="https://shiru.untergrund.net/software.shtml">Lan Master</a> · Shiru · <a href="https://6502.dbhq.uk/machines/nes/#whose-game-this-is">Public domain</a></figcaption></figure>
+</div>
+<div class="gallery-actions" hidden><button type="button" data-gallery="prev" aria-label="Previous game">‹</button><output class="gallery-position" aria-live="off">1 / 3</output><button type="button" data-gallery="next" aria-label="Next game">›</button><button type="button" data-gallery="pause">Pause</button></div>
+</div>
 </div></article>
-<article class="feature-band achievements" id="achievements"><div class="wrap feature-grid">
-<div class="feature-copy"><div class="label">03 / RetroAchievements</div><h2>See what you can unlock.</h2>
-<p>Connect a RetroAchievements account to browse achievements for supported games and see unlocks in play. Casual support is in the preview; official award persistence still needs device testing, and Hardcore isn’t officially supported.</p></div>
+<article class="feature-band achievements" id="achievements"><div class="wrap feature-grid has-media">
+<div class="feature-copy"><div class="label">03 / RetroAchievements</div><h2>Connect RetroAchievements.</h2>
+<p>Link your account to identify supported games. You can also connect your achievement history from the website. Earning and displaying new unlocks during play isn’t enabled in the current download.</p></div>
+<figure class="achievement-art">
+<img src="opennes-ra-settings.webp" width="540" height="599" alt="RetroAchievements account settings in the OpenNES Android app." loading="lazy">
+<img src="opennes-ra-setup.webp" width="540" height="233" alt="RetroAchievements setup card from OpenNES onboarding." loading="lazy">
+<figcaption>RetroAchievements setup and settings in OpenNES</figcaption>
+</figure>
 </div></article>
-<article class="feature-band romm" id="romm"><div class="wrap feature-grid">
-<div class="feature-copy"><div class="label">04 / RomM</div><h2>Bring your own server.</h2>
-<p>Connect to your RomM server to browse and import NES games. RomM is optional, and the integration is still being tested before release.</p></div>
-</div></article>
+
 </section>
 <section class="roadmap" id="roadmap"><div class="wrap roadmap-grid">
 <div><div class="label">Development</div><h2>From preview<br>to launch.</h2><p>Try the Android preview now. Public release follows device testing and RomM validation.</p><a href="https://github.com/JPLuker/OpenNES/blob/master/ROADMAP.md">See the full development roadmap <span aria-hidden="true">↗</span></a></div>
@@ -73,7 +78,11 @@
 <details><summary>Does it come with games?</summary><p>No. Choose a folder containing your own legally obtained NES or Famicom ROM files. OpenNES doesn’t provide ROMs.</p></details>
 <details><summary>Can I play offline?</summary><p>Yes. Locally imported games can be played offline. Optional online features such as RetroAchievements need a connection.</p></details>
 <details><summary>Can I use a controller?</summary><p>Yes. OpenNES supports external gamepads as well as customizable on-screen controls.</p></details>
-<details><summary>What’s the status of RetroAchievements and RomM?</summary><p>Casual RetroAchievements and RomM library features are in development builds, with device testing still underway. Hardcore isn’t officially supported.</p></details>
+<details><summary>How do I import my games?</summary><p>In OpenNES, choose a folder that contains your legally obtained NES or Famicom ROMs. The app scans the folder and adds compatible games to the library. You can change the folder or rescan from the app.</p></details>
+<details><summary>Does OpenNES support RomM?</summary><p>Yes, the Android preview can connect to your own RomM server to browse and import NES games. It’s optional and still being tested. You can play locally without RomM.</p></details>
+<details><summary>Does OpenNES support RetroAchievements?</summary><p>The current preview lets you link an account for game recognition. New in-game unlocks aren’t enabled in this download. OpenNES’s local Hardcore setting is separate from RetroAchievements Hardcore.</p></details>
+<details><summary>Will updating the APK keep my saves?</summary><p>Install the newer preview over your previous OpenNES preview without uninstalling. In-place updates require the same app ID and signing key. Back up saves before switching to a different build or a future production release.</p></details>
+<details><summary>What should I include in a bug report?</summary><p>Include your device, Android version, OpenNES build number, and steps to reproduce the issue. Don’t upload ROMs, credentials, or personal information.</p></details>
 <details><summary>Is this the Google Play release?</summary><p>No. The current download is an Android test APK. Google Play is planned for the production release. Back up your saves before switching between test and production builds.</p></details>
 </div>
 </div></section>

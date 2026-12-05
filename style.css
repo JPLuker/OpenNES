@@ -37,3 +37,21 @@
 .hero:has(.app-media) .hero-grid{padding-block:clamp(2rem,5vw,4rem);gap:1.5rem}
 @media(max-width:46rem){.has-media .hero-grid,.feature-grid.has-media{grid-template-columns:minmax(0,1fr)}.has-media .hero-grid{text-align:center}.has-media .hero-copy p{margin-inline:auto}.has-media .hero-copy{padding:.6rem 0}}
 @media(max-width:46rem){.hero-media video{max-height:23rem}}
+.hero-pad{margin:0;display:grid;place-items:center;padding:clamp(0rem,1vw,1rem);min-width:0}
+.hero-pad img{width:min(100%,34rem);height:auto;border-radius:4% / 9%;box-shadow:0 6px 0 #29252b,0 18px 26px #5a413e45}
+.game-gallery{min-width:0;width:min(100%,31rem);justify-self:center}
+.gallery-track{display:flex;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;border:2px solid #283b39;border-radius:.65rem;background:#203331}
+.gallery-track figure{margin:0;flex:0 0 100%;min-width:0;scroll-snap-align:start;overflow:hidden}
+.gallery-track img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.gallery-track figcaption{color:white;padding:.55rem .7rem;font-size:.76rem;min-height:3.4em}
+.gallery-track a{color:#ffe39f}
+.gallery-actions:not([hidden]){display:flex;align-items:center;justify-content:center;gap:.55rem;margin-top:.6rem}
+.gallery-actions button{min-height:2.75rem;min-width:2.75rem;padding:.2rem .68rem;color:#252932;background:#fffcf5;border:1px solid #586866;border-radius:.3rem;font:800 .91rem system-ui;cursor:pointer}
+.gallery-actions button:focus-visible,.gallery-track:focus-visible{outline:3px solid #53313c;outline-offset:3px}
+.gallery-actions output{min-width:3rem;text-align:center;font-size:.85rem}
+.achievement-art{width:min(100%,33rem);justify-self:center;margin:0;display:grid;grid-template-columns:1.05fr .92fr;gap:.5rem;align-items:center;padding:.75rem}
+.achievement-art img{width:100%;height:auto;border:2px solid #4b344a;border-radius:.66rem;box-shadow:.1rem .43rem 1rem #331d324b}
+.achievement-art img:first-child{transform:rotate(-6deg)}
+.achievement-art img:nth-child(2){transform:rotate(6deg)}
+.achievement-art figcaption{grid-column:1 / -1;text-align:center;font-size:.8rem;color:var(--muted);margin-top:.55rem}
+@media(max-width:46rem){.hero-pad{padding:.3rem 1rem .8rem}.hero-pad img{width:min(100%,25rem)}.game-gallery{width:min(100%,27rem)}}
