@@ -76,10 +76,10 @@ for index,name in enumerate(['Lan','Tobu','Lan Master','Tobu NES']):
         time.sleep(1.6)
     hit(646,824)
     shot('gameplay')
-    hit(646,1206)
+    hit(646,1206,850)
     root,words=dump()
     if 'Edit Controls' not in words and 'Edit touch controls' not in words:
-        hit(646,1206,225)
+        hit(646,1206,850)
         root,words=dump()
     shot('game-menu')
     if click(root,'Edit Controls','Edit touch controls','Edit controls'):
