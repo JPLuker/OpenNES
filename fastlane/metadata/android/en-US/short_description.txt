@@ -1,1 +1,0 @@
-Open-source NES emulator with a touch controller you can make your own.
