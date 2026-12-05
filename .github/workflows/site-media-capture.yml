@@ -35,6 +35,9 @@ jobs:
             adb shell wm dismiss-keyguard
             adb shell monkey -p com.jpluker.opennes.debug -c android.intent.category.LAUNCHER 1
             sleep 9
+            adb shell mkdir -p /sdcard/Download/OpenNESDemo
+            curl -fsSL https://raw.githubusercontent.com/stevenchadburrow/TobuNES/main/TOBUNES.NES -o Tobu.nes
+            adb push Tobu.nes /sdcard/Download/OpenNESDemo/Tobu.nes
             python3 capture-app.py
       - name: Save capture for visual review
         if: always()

@@ -22,25 +22,73 @@ def click(root,*options):
     return False
 def shot(name): 
     with open('capture/'+name+'.png','wb') as f: adb('exec-out','screencap','-p',stdout=f)
+
+def go(*options): return click(dump()[0],*options)
+def back():
+    adb('shell','input','keyevent','KEYCODE_BACK')
+    time.sleep(1.25)
+def swipe():
+    adb('shell','input','swipe','410','970','410','420','470')
+    time.sleep(1.3)
+
 shot('welcome')
-record=p.Popen(['adb','shell','screenrecord','--size','540x960','--bit-rate','900000','--time-limit','36','/sdcard/opennes.mp4'],stdout=p.DEVNULL,stderr=p.DEVNULL)
-root,words=dump()
-click(root,'Get started')
-for i in range(7):
-    root,words=dump()
-    if 'Pick your controller' in words: shot('controller-setup')
-    if 'How do you want to play?' in words: shot('play-style')
-    if 'Extras (optional)' in words: shot('extras')
-    if 'Where are your games?' in words: shot('folder')
-    if not click(root,'Skip for now','Next','Start playing','Finish','Continue'): break
+go('Get started')
+go('Skip for now')
+shot('controller-setup')
+go('Next')
+shot('extras')
+go('Start playing')
 shot('home')
-root,words=dump()
-if click(root,'Settings'):
+if go('Settings'):
     shot('settings')
-    root,words=dump()
-    if click(root,'Controls'):
+    if not go('RetroAchievements'):
+        swipe()
+        hit=go('RetroAchievements')
+    else: hit=True
+    if hit:
+        shot('ra-settings')
         root,words=dump()
-        if click(root,'Controller look','Touch controller appearance'):
-            shot('controller')
-record.wait(timeout=45)
-adb('pull','/sdcard/opennes.mp4','capture/opennes.mp4')
+        if click(root,'Sign in','Log in','Connect account'):
+            shot('ra-sign-in')
+            back()
+        back()
+    back()
+
+shot('before-import')
+if go('Choose NES folder','Choose folder'):
+    shot('picker')
+    root,words=dump()
+    if not click(root,'OpenNESDemo'):
+        click(root,'Show roots','Show navigation drawer')
+        go('Downloads','Download')
+        go('OpenNESDemo')
+    if go('Use this folder','USE THIS FOLDER'):
+        go('Allow','ALLOW','Confirm')
+    time.sleep(8)
+shot('library')
+root,words=dump()
+for opt in ('Tobu','Tobu.nes','Tobu NES','TOBUNES','Play'):
+    if click(root,opt): break
+time.sleep(5)
+shot('game-open')
+root,words=dump()
+if click(root,'Play','Start','Play game','Launch game','Resume'):
+    time.sleep(5)
+    shot('game')
+root,words=dump()
+if 'Pick your controller' in words:
+    click(root,'Next','Done','Skip','Skip for now')
+    go('Done','Skip','Skip for now','Start playing')
+    shot('game')
+root,words=dump()
+if not click(root,'Menu','Game menu','Open game menu','Pause','Open menu'):
+    back()
+shot('game-menu')
+root,words=dump()
+if click(root,'Achievements','RetroAchievements'):
+    shot('ra-game')
+    back()
+if go('Edit Controls','Edit touch controls','Edit controls'):
+    shot('editor')
+    if go('Fine-tune','Fine tune','Sliders'):
+        shot('fine-tune')
