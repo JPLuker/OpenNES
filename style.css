@@ -63,3 +63,5 @@
 @keyframes game-slide{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.game-reel[data-motion]{animation:none}}
 .game-credits{color:#56505a;text-align:center;font-size:.75rem;margin-top:.95rem}
+
+.editor-media{width:min(100%,30rem)} .editor-media img{max-height:none;width:100%}
