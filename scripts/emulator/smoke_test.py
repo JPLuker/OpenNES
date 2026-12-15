@@ -479,20 +479,33 @@ def settings_shots():
     wait_for(["Your Library"], 10, "back-from-settings")
 
 
+def open_zapper_switch(label):
+    """The Zapper switch is in the game's More actions sheet."""
+    root, _ = dump(label)
+    el = find(root, "Zapper", contains=True)
+    if el is not None:
+        return el
+    if not tap(root, "More actions", contains=True):
+        return None
+    root, _ = dump(f"{label}-more")
+    return find(root, "Zapper", contains=True)
+
+
 def zapper_check():
     root, words = dump("zapper-library")
     if not tap(root, "Tobu", contains=True):
         record("Zapper switch (issue #12)", "skipped", "Tobu not on library")
         return
     time.sleep(1.5)
-    root, words = dump("zapper-details")
-    el = find(root, "Zapper", contains=True)
+    el = open_zapper_switch("zapper-details")
     if el is None:
-        record("Zapper switch (issue #12)", "skipped", "no Zapper switch on game details")
+        record("Zapper switch (issue #12)", "skipped", "no Zapper switch under More actions")
         key("KEYCODE_BACK")
         return
     tap_el(el)
-    shot("50-zapper-details")
+    shot("50-zapper-switch")
+    key("KEYCODE_BACK")
+    time.sleep(1)
     root, words = dump("zapper-on")
     if not tap(root, "Play", "Resume", "Start"):
         record("Zapper switch (issue #12)", "skipped", "no Play after switch")
@@ -514,10 +527,10 @@ def zapper_check():
     root, words = dump("zapper-off")
     if tap(root, "Tobu", contains=True):
         time.sleep(1)
-        root, _ = dump("zapper-details-2")
-        el = find(root, "Zapper", contains=True)
+        el = open_zapper_switch("zapper-details-2")
         if el is not None:
             tap_el(el)
+        key("KEYCODE_BACK")
         key("KEYCODE_BACK")
 
 
