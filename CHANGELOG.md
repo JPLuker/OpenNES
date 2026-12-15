@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **0.1.9 (2026-12-15):** the Nov 29 cover and transport-control changes never reached the test APK because one line in `NesBoxArtUrls.kt` failed the Kotlin format check; it now passes, so the rolling build publishes again. Removed two leftover Lemuroid store screenshots (a Game Boy game and Lemuroid's pause menu) from `fastlane/`; they showed another app.
+
 - Protect local saves and state slots during RomM transfers, retry partial background sync, release external-controller inputs on disconnect, respect audio focus, and show last-played achievement counts in game details.
 
 - Gameplay position and scale now have independent portrait and landscape settings. Transport buttons follow touch feedback on press and release, and their positions can be reset separately. D-pad calibration can be toggled without clearing its adjustments.

@@ -49,8 +49,7 @@ object NesBoxArtUrls {
         "https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_Entertainment_System/" +
             "29607117d7dd3a0d42273dc5599ad5982cf5eb91/Named_Boxarts/"
 
-    private fun titleKey(title: String): String =
-        title.lowercase().removePrefix("2-in-1 ").replace(" + ", " & ").trim()
+    private fun titleKey(title: String): String = title.lowercase().removePrefix("2-in-1 ").replace(" + ", " & ").trim()
 
     private val catalogue by lazy {
         NesBoxArtUrls::class.java.getResourceAsStream("/opennes-nes-boxart.txt")?.bufferedReader()?.useLines { lines ->
