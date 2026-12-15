@@ -51,6 +51,17 @@ class RommTwoWaySyncPlanTest {
     }
 
     @Test
+    fun anUploadOverAServerSaveReplacedElsewhereIsAskedNotDone() {
+        // Found against a live RomM 5.4.1: after another device uploads, the
+        // phone has no history with that new server save, so RomM answers
+        // "Client save is newer (no sync history)" even though both changed.
+        assertEquals(
+            Step.Conflict(9, c, b, ConflictReason.BOTH_CHANGED),
+            plan(RommDeviceSyncProtocol.Action.UPLOAD, local = c, baseline = a, server = b),
+        )
+    }
+
+    @Test
     fun anUploadOfTheSaveAlreadySyncedDoesNothing() {
         assertEquals(Step.Nothing, plan(RommDeviceSyncProtocol.Action.UPLOAD, local = a, baseline = a, server = b))
     }

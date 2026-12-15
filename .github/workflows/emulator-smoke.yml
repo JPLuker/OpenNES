@@ -1,0 +1,96 @@
+name: OpenNES Emulator Smoke Test (Manual)
+
+# Installs the published dev-latest APK on clean Android emulators, adds two
+# homebrew ROMs, and drives onboarding, gameplay, pause menu, save states,
+# rewind, the controller editor, Zapper and settings. Screenshots, screen text
+# and logcat are uploaded for review. An emulator pass is not device acceptance.
+on:
+  workflow_dispatch:
+    inputs:
+      api_levels:
+        description: "Android API levels, as a JSON list"
+        required: false
+        default: '[34, 36]'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Emulator API ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ${{ fromJSON(inputs.api_levels) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Get the published development APK and check its hash
+        run: |
+          set -euo pipefail
+          base=https://github.com/JPLuker/OpenNES/releases/download/dev-latest
+          curl --fail --retry 3 -sSL "$base/OpenNES-debug.apk" -o OpenNES-debug.apk
+          curl --fail --retry 3 -sSL "$base/OpenNES-debug.apk.sha256" -o OpenNES-debug.apk.sha256
+          sha256sum -c OpenNES-debug.apk.sha256
+
+      # LAN Master (Shiru, CC0) is pinned by hash. Tobu NES is a free
+      # homebrew used for testing only; it is never put in store screenshots.
+      - name: Get homebrew test ROMs
+        run: |
+          set -euo pipefail
+          mkdir -p roms
+          curl --fail --retry 3 -sSL -o "roms/LAN Master.nes" \
+            https://raw.githubusercontent.com/dbhq-uk/6502/59a2d86a7ccc47826793d1158200e83492d42064/roms/nes/Lan_Master.nes
+          echo "becfeafb80479c330333c9e9385417f68f3c88e85443dfb37b05ae9283f3ea45  roms/LAN Master.nes" | sha256sum -c
+          curl --fail --retry 3 -sSL -o "roms/Tobu NES.nes" \
+            https://raw.githubusercontent.com/stevenchadburrow/TobuNES/4837501f30b1a19bbb0f0c79ceb57469f8d1ffc6/TOBUNES.NES
+          echo "33415ec4015ed8ab76bbd0692c8ecb8bd9a10f1e987696e592f1f0dc40e60ce1  roms/Tobu NES.nes" | sha256sum -c
+
+      - name: Install Pillow for screenshot checks
+        run: python3 -m pip install --quiet pillow
+
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the app on a clean emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb install -r OpenNES-debug.apk
+            adb shell wm size 1080x1920
+            adb shell wm density 420
+            adb shell settings put secure immersive_mode_confirmations confirmed
+            adb shell input keyevent KEYCODE_WAKEUP
+            adb shell wm dismiss-keyguard
+            adb shell mkdir -p /sdcard/Download/OpenNESDemo
+            adb push "roms/LAN Master.nes" "/sdcard/Download/OpenNESDemo/LAN Master.nes"
+            adb push "roms/Tobu NES.nes" "/sdcard/Download/OpenNESDemo/Tobu NES.nes"
+            python3 scripts/emulator/smoke_test.py out; echo $? > out/exit-code
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "### API ${{ matrix.api }}" >> "$GITHUB_STEP_SUMMARY"
+          cat out/summary.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "No summary written." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload screenshots, screen text and logcat
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: opennes-emulator-api${{ matrix.api }}
+          path: out/
+          retention-days: 14
+
+      - name: Fail on a crash or the game error screen
+        run: test "$(cat out/exit-code)" = "0"

@@ -86,6 +86,12 @@ internal object RommTwoWaySyncPlan {
                         Step.Conflict(operation.saveId, local, server, ConflictReason.NO_SHARED_HISTORY)
                     // The phone's save is the one already synced: nothing new.
                     baseline != null && local == baseline -> Step.Nothing
+                    // Another device replaced the save since this phone's last
+                    // sync, and RomM still said upload (it pairs history to one
+                    // server save, so a new upload elsewhere looks unpaired).
+                    // Both sides changed: ask, never rely on the server to refuse.
+                    baseline != null && server != null && server != baseline ->
+                        Step.Conflict(operation.saveId, local, server, ConflictReason.BOTH_CHANGED)
                     else -> Step.Upload(local)
                 }
 
