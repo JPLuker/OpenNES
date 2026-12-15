@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **0.1.13 (2026-12-15):** RomM can have more than one address (Settings → RomM library → Other addresses), for example your home address and a remote one. OpenNES tries each in turn when one can't be reached and keeps using the one that answered. A new address is checked first: it must sign in to the same RomM account. The first address stays the server's identity, so switching address keeps sync history and the library. Only a failure to connect moves a request, so an upload is never sent twice. Addresses outside your home network need HTTPS. RomM covers cached from the home address may not load while away.
+
 - **0.1.12 (2026-12-15):** the emulator smoke test now covers the whole run on Android 14 and 16: two homebrew games start, rewind, landscape, pause menu (opened by holding MENU), save and load state, controller editor, Zapper switch, quit and relaunch, and Settings, with no crashes. It has a store mode that takes clean screenshots; six of them, showing only the public-domain game LAN Master, are now in `fastlane/.../phoneScreenshots/`. A short final test list for the owner sits at the top of `docs/DEVICE_TEST.md`.
 
 - **0.1.11 (2026-12-15):** the Play bundle check failed once because two parts of the native build downloaded CMake at the same moment; the build workflows now install it once first. The Play description mentions RomM save sync. The emulator smoke test publishes its screenshots to an `emulator-results/api-N` branch for review.

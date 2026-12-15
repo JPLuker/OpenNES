@@ -35,8 +35,9 @@ Numbers in brackets point to the full list below if something fails.
 10. Turn on save sync. A save made on the phone shows up in RomM, and a save made in RomM's web player loads on the phone. (E26–E28)
 11. Make different progress offline on the phone and in RomM, then Sync now: the app asks which save to keep, and both answers work. (E29)
 12. With the server off, a game still starts within about 6 seconds. (E31)
+13. Add your remote RomM address under **Other addresses**. Away from home Wi-Fi, Sync now works and the status shows no error.
 
-If all twelve pass, the issues they name can be closed with the date and version.
+If all thirteen pass, the issues they name can be closed with the date and version.
 
 ## A. Still works after the upgrade (5 min)
 

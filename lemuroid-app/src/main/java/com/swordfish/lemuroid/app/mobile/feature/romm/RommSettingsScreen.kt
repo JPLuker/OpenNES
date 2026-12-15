@@ -71,6 +71,7 @@ import com.swordfish.lemuroid.app.shared.romm.RommPendingReviewSummary
 import com.swordfish.lemuroid.app.shared.romm.RommPendingSyncJournal
 import com.swordfish.lemuroid.app.shared.romm.RommSaveSyncPlanner
 import com.swordfish.lemuroid.app.shared.romm.RommServerIdentity
+import com.swordfish.lemuroid.app.shared.romm.RommServerRoutes
 import com.swordfish.lemuroid.app.shared.romm.RommVersionedSaveBackupStore
 import com.swordfish.lemuroid.lib.library.db.entity.Game
 import com.swordfish.lemuroid.lib.preferences.SharedPreferencesHelper
@@ -127,6 +128,9 @@ fun RommSettingsScreen(
         mutableStateOf(store.configuredServer() != null && store.hasSavedToken())
     }
     var signedInAs by remember { mutableStateOf<String?>(null) }
+    var extraAddresses by remember { mutableStateOf(store.extraAddresses()) }
+    var showExtraAddresses by rememberSaveable { mutableStateOf(false) }
+    var extraAddressInput by rememberSaveable { mutableStateOf("") }
     var showAdvanced by rememberSaveable { mutableStateOf(false) }
     var showManualConnect by rememberSaveable { mutableStateOf(false) }
     var registeredDeviceId by remember(context) {
@@ -503,12 +507,60 @@ fun RommSettingsScreen(
                     signedInAs?.let {
                         Text(stringResource(R.string.opennes_romm_verified, it))
                     }
+                    if (extraAddresses.isNotEmpty()) {
+                        Text(stringResource(R.string.opennes_romm_extra_addresses, extraAddresses.joinToString(", ")))
+                    }
+                    TextButton(onClick = { showExtraAddresses = !showExtraAddresses }) {
+                        Text(stringResource(R.string.opennes_romm_extra_addresses_edit))
+                    }
+                    if (showExtraAddresses) {
+                        Text(stringResource(R.string.opennes_romm_extra_addresses_explanation))
+                        extraAddresses.forEach { address ->
+                            TextButton(
+                                enabled = !busy,
+                                onClick = {
+                                    perform("Removing address") {
+                                        val remaining = extraAddresses - address
+                                        withContext(Dispatchers.IO) { store.saveExtraAddresses(remaining) }
+                                        extraAddresses = remaining
+                                        status = ""
+                                    }
+                                },
+                            ) {
+                                Text(stringResource(R.string.opennes_romm_extra_address_remove, address))
+                            }
+                        }
+                        OutlinedTextField(
+                            value = extraAddressInput,
+                            onValueChange = { extraAddressInput = it },
+                            label = { Text(stringResource(R.string.opennes_romm_extra_address_field)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        OutlinedButton(
+                            enabled = !busy && extraAddressInput.isNotBlank(),
+                            onClick = {
+                                perform("Checking address") {
+                                    status = addExtraAddress(context, store, client, extraAddresses, extraAddressInput)
+                                    val saved = withContext(Dispatchers.IO) { store.extraAddresses() }
+                                    if (saved != extraAddresses) extraAddressInput = ""
+                                    extraAddresses = saved
+                                }
+                            },
+                        ) {
+                            Text(stringResource(R.string.opennes_romm_extra_address_add))
+                        }
+                        if (RommApiClient.isPrivateLanHttp(extraAddressInput)) {
+                            Text(stringResource(R.string.opennes_romm_http_warning))
+                        }
+                    }
                     OutlinedButton(
                         enabled = !busy,
                         onClick = {
                             perform("Disconnecting") {
                                 withContext(Dispatchers.IO) { store.disconnect() }
                                 configured = false
+                                extraAddresses = emptyList()
                                 tokenInput = ""
                                 signedInAs = null
                                 registeredDeviceId = null
@@ -1281,4 +1333,27 @@ private fun RommGameActions(
             Text(stringResource(R.string.opennes_romm_download))
         }
     }
+}
+
+/** Checks that [input] reaches the same RomM account, then saves it. Returns the status line. */
+private suspend fun addExtraAddress(
+    context: android.content.Context,
+    store: RommConnectionStore,
+    client: RommApiClient,
+    current: List<String>,
+    input: String,
+): String {
+    if (current.size >= RommServerRoutes.MAX_EXTRA_ADDRESSES) {
+        return context.getString(R.string.opennes_romm_extra_address_full, RommServerRoutes.MAX_EXTRA_ADDRESSES)
+    }
+    val address = RommApiClient.validatedServerUrl(input)
+    val connection = withContext(Dispatchers.IO) { store.load() ?: error("Reconnect to RomM") }
+    // Same token, other address: it has to sign in to the same account.
+    val profile = client.checkAccountProfile(RommConnection(address, connection.token))
+    val pinned = withContext(Dispatchers.IO) { store.lastVerifiedUserId() }
+    if (pinned != null && profile.userId != pinned) {
+        return context.getString(R.string.opennes_romm_extra_address_other_account)
+    }
+    withContext(Dispatchers.IO) { store.saveExtraAddresses(current + address) }
+    return context.getString(R.string.opennes_romm_extra_address_added)
 }

@@ -189,3 +189,13 @@ The non-executing RomM request journal now caps file reads at 64 KiB even when t
 ## November 12 — Recovery re-verification read cap
 
 The final SHA-256 verification of a staged recovery no longer trusts a single file-length check. Its byte reader refuses to consume more data than the immutable archive's recorded length, even if a file changes between the size check and streaming. Staging also aborts as soon as input exceeds the verified archive size. Invalid, truncated or stalled streams fail safely, the temporary recovery is discarded and the original live save remains untouched. New JVM tests cover exact, oversized, truncated, wrong-digest and stalled inputs.
+
+## More than one address
+
+Settings → RomM library → Other addresses holds up to three more addresses for
+the same server, such as a remote HTTPS address for use away from home. Each
+new address is checked with `/api/users/me` and must return the same account.
+`RommServerRoutes` (an OkHttp interceptor on `RommApiClient`) builds every
+request against the first address, which stays the server's identity for sync
+history, device ID and catalogue, and moves it to the next address only when
+the connection itself fails. The address that answered last is tried first.

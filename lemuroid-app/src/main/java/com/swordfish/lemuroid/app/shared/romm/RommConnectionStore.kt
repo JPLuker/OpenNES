@@ -29,6 +29,30 @@ class RommConnectionStore(context: Context) {
     @Synchronized
     fun configuredServer(): String? = prefs.getString(SERVER_KEY, null)
 
+    /** Other addresses of the same server, tried when the first is unreachable. */
+    @Synchronized
+    fun extraAddresses(): List<String> {
+        val primary = configuredServer() ?: return emptyList()
+        val saved =
+            prefs.getString(EXTRA_ADDRESSES_KEY, null).orEmpty()
+                .lines()
+                .mapNotNull { line -> runCatching { RommApiClient.validatedServerUrl(line) }.getOrNull() }
+        return RommServerRoutes.cleanExtras(primary, saved)
+    }
+
+    /** Validates and stores the server's other addresses, replacing the old list. */
+    @Synchronized
+    fun saveExtraAddresses(addresses: List<String>) {
+        val primary = configuredServer() ?: throw IllegalStateException("Connect to a RomM server first")
+        val clean =
+            RommServerRoutes.cleanExtras(
+                primary,
+                addresses.filter { it.isNotBlank() }.map { RommApiClient.validatedServerUrl(it) },
+            )
+        prefs.edit().putString(EXTRA_ADDRESSES_KEY, clean.joinToString("\n")).apply()
+        RommServerRoutes.configure(primary, clean)
+    }
+
     @Synchronized
     fun hasSavedToken(): Boolean = secretFile.baseFile.isFile
 
@@ -66,8 +90,10 @@ class RommConnectionStore(context: Context) {
         try {
             stream.write(bytes)
             secretFile.finishWrite(stream)
+            val previous = prefs.getString(SERVER_KEY, null)
             prefs.edit()
                 .putString(SERVER_KEY, url)
+                .also { if (previous != url) it.remove(EXTRA_ADDRESSES_KEY) }
                 .putString(CREDENTIAL_REVISION_KEY, UUID.randomUUID().toString())
                 .remove(VERIFIED_ACCOUNT_ID_KEY)
                 .remove(VERIFIED_ACCOUNT_SERVER_KEY)
@@ -106,6 +132,7 @@ class RommConnectionStore(context: Context) {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, iv))
             val token = String(cipher.doFinal(encrypted), StandardCharsets.UTF_8)
+            RommServerRoutes.configure(serverUrl, extraAddresses())
             return RommConnection(serverUrl, token)
         } catch (e: Exception) {
             // A restored backup cannot decrypt an Android Keystore key.
@@ -171,6 +198,7 @@ class RommConnectionStore(context: Context) {
         secretFile.delete()
         prefs.edit()
             .remove(SERVER_KEY)
+            .remove(EXTRA_ADDRESSES_KEY)
             .remove(CREDENTIAL_REVISION_KEY)
             .remove(VERIFIED_ACCOUNT_ID_KEY)
             .remove(VERIFIED_ACCOUNT_SERVER_KEY)
@@ -179,6 +207,7 @@ class RommConnectionStore(context: Context) {
         RommCatalogueCache(app).clear()
         RommLibraryCatalog.invalidateSession()
         RommDeviceIdentityStore(app).clearBinding()
+        RommServerRoutes.configure(null, emptyList())
     }
 
     private fun getOrCreateKey(): SecretKey {
@@ -202,6 +231,7 @@ class RommConnectionStore(context: Context) {
 
     companion object {
         private const val SERVER_KEY = "server_url"
+        private const val EXTRA_ADDRESSES_KEY = "extra_server_urls"
         private const val CREDENTIAL_REVISION_KEY = "credential_revision"
         private const val VERIFIED_ACCOUNT_ID_KEY = "verified_user_id"
         private const val VERIFIED_ACCOUNT_SERVER_KEY = "verified_user_server"

@@ -95,6 +95,8 @@ class RommApiClient {
             // Do not forward a bearer token to a redirected origin.
             .followRedirects(false)
             .followSslRedirects(false)
+            // Moves a request to the server's other address when one is unreachable.
+            .addInterceptor(RommServerRoutes.interceptor)
             .build()
 
     // Explicit ROM imports can exceed the metadata API's 60-second timeout,
