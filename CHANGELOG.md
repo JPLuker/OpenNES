@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **0.1.11 (2026-12-15):** the Play bundle check failed once because two parts of the native build downloaded CMake at the same moment; the build workflows now install it once first. The Play description mentions RomM save sync. The emulator smoke test publishes its screenshots to an `emulator-results/api-N` branch for review.
+
 - **0.1.10 (2026-12-15):** RomM sync no longer uploads over progress another device saved since this phone's last sync. A test against a real RomM 5.4.1 showed RomM still answers "upload" in that case (it has no history for the other device's new save); the server's own refusal had been the only thing stopping the overwrite. The phone now asks, as it does for every other both-changed case. Added a live sync test (`scripts/romm-live/`, runs in CI on RomM changes against a throwaway server) and a manual emulator smoke test (`OpenNES Emulator Smoke Test`) that plays two homebrew games on clean Android emulators.
 
 - **0.1.9 (2026-12-15):** the Nov 29 cover and transport-control changes never reached the test APK because one line in `NesBoxArtUrls.kt` failed the Kotlin format check; it now passes, so the rolling build publishes again. Removed two leftover Lemuroid store screenshots (a Game Boy game and Lemuroid's pause menu) from `fastlane/`; they showed another app.

@@ -69,6 +69,11 @@ jobs:
           fi
           echo "Protected signing certificate matched its separately configured fingerprint."
 
+      - name: Install CMake once, before the native build
+        # Two ABIs configure in parallel; if both start the CMake download at
+        # once, one sees a half-written zip and the build fails.
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" > /dev/null
+
       - name: Check Kotlin source and prepare pinned native bridge
         run: |
           chmod +x gradlew

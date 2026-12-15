@@ -80,6 +80,7 @@ def dump(label=""):
         root = ET.fromstring("<hierarchy/>")
     words = [v for node in root.iter("node") if (v := node.get("text") or node.get("content-desc"))]
     (OUT / f"screen-{counter:02}-{label}.txt").write_text("\n".join(words))
+    print(f"  screen {counter:02} {label}: " + " | ".join(w.replace("\n", " ")[:60] for w in words[:30]), flush=True)
     return root, words
 
 
@@ -191,7 +192,7 @@ def onboarding():
         text = "\n".join(words)
         if "LAN Master" in text or "Tobu" in text:
             break
-        if not picked_folder and find(root, "Choose NES folder", "Choose folder", "Choose your games folder", contains=True):
+        if not picked_folder and find(root, "Choose NES folder", "Choose folder", "Choose your games folder", contains=True) is not None:
             shot(f"02-setup-step-{step}")
             tap(root, "Choose NES folder", "Choose folder", "Choose your games folder", contains=True)
             picked_folder = pick_folder()
@@ -207,8 +208,8 @@ def onboarding():
             time.sleep(3)
     root, words = wait_for(["LAN Master", "Tobu"], 90, "library")
     if root is None:
-        record("folder picked and games found", "fail" if picked_folder else "skipped",
-               "library never listed the test ROMs")
+        record("folder picked and games found", "fail",
+               "library never listed the test ROMs" + ("" if picked_folder else " (folder picker never reached)"))
         shot("03-library-missing")
         return False
     adb("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS", check=False)

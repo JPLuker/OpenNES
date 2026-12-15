@@ -56,6 +56,11 @@ jobs:
         run: |
           find . -type f -path '*/build/reports/ktlint/*/*.txt' -print -exec sed -n '1,120p' {} \;
 
+      - name: Install CMake once, before the native build
+        # Two ABIs configure in parallel; if both start the CMake download at
+        # once, one sees a half-written zip and the build fails.
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" > /dev/null
+
       - name: Prepare pinned native emulation bridge
         run: python3 scripts/prepare-libretrodroid-bridge.py
 

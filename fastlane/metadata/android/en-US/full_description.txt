@@ -20,7 +20,7 @@ Play your way
 
 Optional online features
 - RetroAchievements: sign in to see and earn achievements while you play
-- RomM: browse and download games from your own RomM server
+- RomM: browse and download games from your own RomM server, and keep battery saves and save states in sync with it
 
 Everything works offline. Online features are off until you turn them on, and the privacy policy lists exactly what each one connects to.
 

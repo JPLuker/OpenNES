@@ -12,8 +12,10 @@ on:
         required: false
         default: '[34, 36]'
 
+# contents: write only to publish screenshots to an emulator-results/* branch
+# for review; artifacts expire and can't be read by every reviewer.
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   smoke:
@@ -91,6 +93,22 @@ jobs:
           name: opennes-emulator-api${{ matrix.api }}
           path: out/
           retention-days: 14
+
+      - name: Publish screenshots to a review branch
+        if: always()
+        run: |
+          set -euo pipefail
+          [ -d out ] || exit 0
+          branch="emulator-results/api-${{ matrix.api }}"
+          dir="$(mktemp -d)"
+          cp -r out/. "$dir/"
+          cd "$dir"
+          git init -q -b "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Emulator results, API ${{ matrix.api }}, ${GITHUB_SHA::7}, run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/$branch"
 
       - name: Fail on a crash or the game error screen
         run: test "$(cat out/exit-code)" = "0"
