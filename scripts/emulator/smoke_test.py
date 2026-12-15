@@ -15,6 +15,7 @@ This is an emulator check. It is not device acceptance.
 """
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -23,6 +24,9 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 PACKAGE = "com.jpluker.opennes.debug"
+# Store mode: only LAN Master (CC0) is on the device, the status bar shows a
+# clean demo clock, and only the screens a Play listing needs are visited.
+STORE = os.environ.get("STORE_SHOTS") == "1"
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "out")
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -187,6 +191,7 @@ def onboarding():
     record("app opens", "pass")
 
     picked_folder = False
+    casual_picked = False
     for step in range(16):
         root, words = dump(f"onboarding-{step}")
         text = "\n".join(words)
@@ -197,8 +202,9 @@ def onboarding():
             tap(root, "Choose NES folder", "Choose folder", "Choose your games folder", contains=True)
             picked_folder = pick_folder()
             continue
-        # Prefer Casual and skipping optional sign-ins.
-        if tap(root, "Casual", contains=False):
+        # Prefer Casual (once) and skip optional sign-ins.
+        if not casual_picked and tap(root, "Casual", contains=False):
+            casual_picked = True
             continue
         shot(f"02-setup-step-{step}")
         if not tap(root, "Get started", "Next", "Skip for now", "Skip", "Start playing", "Done", "Continue", "Finish"):
@@ -285,13 +291,26 @@ def press_around(box):
         time.sleep(0.9)
 
 
+def in_pause_menu(root):
+    return find(root, "Quit", "Game menu", "PAUSED", "Restart") is not None
+
+
 def open_pause_menu(name):
+    """The on-screen MENU button pauses. Back leaves the game (by design)."""
     for attempt in range(3):
-        key("KEYCODE_BACK", 1.8)
         root, words = dump(f"{name}-pause-{attempt}")
-        if find(root, "Quit", "Game menu", "PAUSED", "Restart"):
+        if in_pause_menu(root):
             return root, words
-    return None, []
+        el = find(root, "MENU", "Menu")
+        if el is None:
+            return None, []
+        # MENU opens after a 500 ms hold (a quick tap only flashes it).
+        a, b, c, d = bounds(el)
+        x, y = (a + c) // 2, (b + d) // 2
+        adb("shell", "input", "touchscreen", "swipe", str(x), str(y), str(x), str(y), "1200")
+        time.sleep(2.5)
+    root, words = dump(f"{name}-pause-last")
+    return (root, words) if in_pause_menu(root) else (None, [])
 
 
 def play_game(name, label, *, screenshot_prefix):
@@ -322,8 +341,8 @@ def play_game(name, label, *, screenshot_prefix):
     time.sleep(2)
     press_around(box)
     root, words = dump(f"{label}-after-press")
-    if find(root, "Quit", "Game menu", "PAUSED"):
-        key("KEYCODE_BACK", 2)
+    if in_pause_menu(root):
+        tap(root, "Resume", "Continue", "Back to game", pause=2)
     time.sleep(2.5)
     second = shot(f"{screenshot_prefix}-game-2")
     moving = frames_differ(first, second, box)
@@ -369,6 +388,9 @@ def pause_menu_checks(label, prefix):
 
 def quit_game(label):
     root, words = dump(f"{label}-quit-check")
+    if find(root, "Your Library") is not None:
+        record(f"{label}: quit to library", "pass", "already in the library")
+        return True
     if not find(root, "Quit"):
         root, words = open_pause_menu(label)
     if root is None or not tap(root, "Quit"):
@@ -454,23 +476,38 @@ def settings_shots():
         shot("41-settings-controls")
         key("KEYCODE_BACK")
     key("KEYCODE_BACK")
-    key("KEYCODE_BACK")
+    wait_for(["Your Library"], 10, "back-from-settings")
+
+
+def open_zapper_switch(label):
+    """The Zapper switch is in the menu from a long press on the game's tile."""
+    root, _ = dump(f"{label}-library")
+    el = find(root, "Tobu", contains=True)
+    if el is None:
+        return None
+    a, b, c, d = bounds(el)
+    x, y = (a + c) // 2, (b + d) // 2
+    adb("shell", "input", "touchscreen", "swipe", str(x), str(y), str(x), str(y), "1000")
+    time.sleep(1.5)
+    root, _ = dump(f"{label}-longpress")
+    return find(root, "Zapper", contains=True)
 
 
 def zapper_check():
-    root, words = dump("zapper-library")
-    if not tap(root, "Tobu", contains=True):
-        record("Zapper switch (issue #12)", "skipped", "Tobu not on library")
-        return
-    time.sleep(1.5)
-    root, words = dump("zapper-details")
-    el = find(root, "Zapper", contains=True)
+    el = open_zapper_switch("zapper")
     if el is None:
-        record("Zapper switch (issue #12)", "skipped", "no Zapper switch on game details")
+        record("Zapper switch (issue #12)", "skipped", "no Zapper switch after a long press on Tobu")
         key("KEYCODE_BACK")
         return
     tap_el(el)
-    shot("50-zapper-details")
+    shot("50-zapper-switch")
+    key("KEYCODE_BACK")
+    time.sleep(1)
+    root, words = dump("zapper-library-2")
+    if not tap(root, "Tobu", contains=True):
+        record("Zapper switch (issue #12)", "skipped", "Tobu not on library after switch")
+        return
+    time.sleep(1.5)
     root, words = dump("zapper-on")
     if not tap(root, "Play", "Resume", "Start"):
         record("Zapper switch (issue #12)", "skipped", "no Play after switch")
@@ -489,14 +526,10 @@ def zapper_check():
     record("Zapper switch (issue #12)", "fail" if err else "pass",
            err or "game ran with the Zapper on and survived touches (Tobu doesn't read a Zapper)")
     quit_game("zapper")
-    root, words = dump("zapper-off")
-    if tap(root, "Tobu", contains=True):
-        time.sleep(1)
-        root, _ = dump("zapper-details-2")
-        el = find(root, "Zapper", contains=True)
-        if el is not None:
-            tap_el(el)
-        key("KEYCODE_BACK")
+    el = open_zapper_switch("zapper-off")
+    if el is not None:
+        tap_el(el)
+    key("KEYCODE_BACK")
 
 
 def crash_scan():
@@ -521,8 +554,23 @@ def crash_scan():
         record("no crashes or ANRs in logcat", "pass")
 
 
+def demo_status_bar():
+    adb("shell", "settings", "put", "global", "sysui_demo_allowed", "1", check=False)
+    for extra in (
+        ["-e", "command", "enter"],
+        ["-e", "command", "clock", "-e", "hhmm", "1000"],
+        ["-e", "command", "battery", "-e", "level", "100", "-e", "plugged", "false"],
+        ["-e", "command", "network", "-e", "wifi", "show", "-e", "level", "4", "-e", "mobile", "hide"],
+        ["-e", "command", "notifications", "-e", "visible", "false"],
+    ):
+        adb("shell", "am", "broadcast", "-a", "com.android.systemui.demo", *extra, check=False)
+
+
 def main():
     adb("logcat", "-c", check=False)
+    adb("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS", check=False)
+    if STORE:
+        demo_status_bar()
     adb("shell", "monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1", check=False, timeout=90)
     time.sleep(3)
     if not onboarding():
@@ -535,6 +583,10 @@ def main():
         pause_menu_checks("lan", "13-lan")
         controller_editor("lan", "14-lan")
         quit_game("lan")
+    if STORE:
+        settings_shots()
+        crash_scan()
+        return finish()
     if play_game("Tobu", "tobu", screenshot_prefix="20-tobu"):
         quit_game("tobu")
     # Relaunch the first game: process restart, autosave resume.

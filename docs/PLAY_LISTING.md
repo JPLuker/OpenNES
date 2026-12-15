@@ -9,7 +9,8 @@ submit; change this file when the app's behavior changes.
 - **Short and full description:** `fastlane/metadata/android/en-US/`
 - **Category:** Games → Arcade (emulators have no category of their own)
 - **Privacy policy URL:** <https://github.com/JPLuker/OpenNES/blob/master/PRIVACY.md>
-- **Screenshots:** none yet. The inherited Lemuroid screenshot and TV banner were removed because they showed another app. Take at least two phone screenshots of OpenNES (library, and a game with the touch controller) using a homebrew or public-domain game, not a commercial title.
+- **Screenshots:** six phone screenshots are in `fastlane/metadata/android/en-US/images/phoneScreenshots/` (library, portrait game with the touch controller, landscape game, pause menu, controller settings, Settings). They were taken on the Android 16 emulator by the Emulator Smoke Test workflow in store mode, with a clean status bar. The only game shown is LAN Master by Shiru, released as CC0 (public domain), so it is safe for the store. Review them before upload: the library shows a single game, so a fuller shelf of your own homebrew may look better. To retake them, run the workflow with **store_screenshots** on.
+- **Feature graphic (1024 x 500):** still needed. It must be your own artwork, like the icon.
 - **App icon / feature graphic:** must be original OpenNES artwork with no Nintendo logos or controller photos. The 512 px icon is `fastlane/metadata/android/en-US/images/icon.png` (Joseph's cartridge drawing, source in `docs/brand/`).
 
 ## Data safety form

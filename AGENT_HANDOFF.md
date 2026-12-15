@@ -1,10 +1,10 @@
-# OpenNES — Agent handoff (2026-11-14)
+# OpenNES — Agent handoff (2026-12-15)
 
 **Read this first, then [AGENTS.md](AGENTS.md).** The one-page status is the table at the top of [ROADMAP.md](ROADMAP.md). The owner's phone checklist is [docs/DEVICE_TEST.md](docs/DEVICE_TEST.md).
 
 ## State
 
-- Branch `master`, base version **0.1.8**. Check `git log -1` and the latest [Actions run](https://github.com/JPLuker/OpenNES/actions) for the exact head; this file does not record a SHA because it would be stale by the next commit.
+- Branch `master`, base version **0.1.12**. Check `git log -1` and the latest [Actions run](https://github.com/JPLuker/OpenNES/actions) for the exact head; this file does not record a SHA because it would be stale by the next commit.
 - Every commit listed under "This session" passed the full CI job (lint, JVM tests, native bridge, APK build, NES-only inspection, publish) before the next was pushed.
 - Rolling test build: `dev-latest/OpenNES-debug.apk`, app ID `com.jpluker.opennes.debug`. Install over the existing app; never ask the owner to uninstall or clear data.
 - No phone, RomM server or Play account is available to an agent. CI green is not device acceptance.
@@ -69,3 +69,13 @@ The agent sandbox had no Android SDK and could not reach Maven. What worked:
 - No automatic RomM save uploads or overwrites.
 - The debug signer must stay the same so test installs upgrade in place. The Play app ID and signing differ; saves move by explicit export and import.
 - No restyling without a request. Portrait and landscape layouts are saved separately.
+
+## 2026-12-15 (0.1.9 to 0.1.12)
+
+1. **Test APK publishes again (0.1.9):** a ktlint failure in `NesBoxArtUrls.kt` had blocked every build since Nov 29. Lemuroid store screenshots removed from `fastlane/`.
+2. **RomM sync bug (0.1.10):** RomM 5.4.1 answers UPLOAD when another device replaced the save, because it pairs history to one server save id. `RommTwoWaySyncPlan` now returns a BOTH_CHANGED conflict instead of relying on a 409. `scripts/romm-live/` runs 24 checks against a throwaway RomM in docker (workflow `romm-live.yml`). A used RomM can't be reset (deleted saves leave tombstones), so every run starts a fresh server.
+3. **Flaky Play bundle build (0.1.11):** two ABIs downloaded CMake at once; the three build workflows install `cmake;3.22.1` first.
+4. **Emulator smoke test (0.1.12):** `emulator-smoke.yml` + `scripts/emulator/smoke_test.py` play LAN Master (CC0) and Tobu NES (test only) on Android 14 and 16. Results go to branch `emulator-results/api-N` (artifact downloads are blocked from agent sessions). The game menu opens with a 500 ms hold on MENU, not a tap; Back leaves the game by design. The Zapper switch is under the details sheet's More actions. Store mode (`store_screenshots`) uses a demo status bar and LAN Master only; its pictures are in `fastlane/.../phoneScreenshots/`.
+5. One Android 14 run had an input ANR while rotating; the emulator was at 96–98% CPU, and the next run passed. Rotation is on the owner's short list.
+
+Issues #8, #10–#14 have comments with what was checked off-device. They stay open until the owner's phone test (AGENTS.md rule). The owner's short list is at the top of `docs/DEVICE_TEST.md`.

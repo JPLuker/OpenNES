@@ -11,6 +11,11 @@ on:
         description: "Android API levels, as a JSON list"
         required: false
         default: '[34, 36]'
+      store_screenshots:
+        description: "Store mode: LAN Master only, clean status bar, listing screens"
+        type: boolean
+        required: false
+        default: false
 
 # contents: write only to publish screenshots to an emulator-results/* branch
 # for review; artifacts expire and can't be read by every reviewer.
@@ -60,6 +65,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Run the app on a clean emulator
+        env:
+          STORE_SHOTS: ${{ inputs.store_screenshots && '1' || '0' }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: ${{ matrix.api }}
@@ -77,7 +84,7 @@ jobs:
             adb shell wm dismiss-keyguard
             adb shell mkdir -p /sdcard/Download/OpenNESDemo
             adb push "roms/LAN Master.nes" "/sdcard/Download/OpenNESDemo/LAN Master.nes"
-            adb push "roms/Tobu NES.nes" "/sdcard/Download/OpenNESDemo/Tobu NES.nes"
+            if [ "$STORE_SHOTS" != "1" ]; then adb push "roms/Tobu NES.nes" "/sdcard/Download/OpenNESDemo/Tobu NES.nes"; fi
             python3 scripts/emulator/smoke_test.py out; echo $? > out/exit-code
 
       - name: Summary
@@ -99,7 +106,7 @@ jobs:
         run: |
           set -euo pipefail
           [ -d out ] || exit 0
-          branch="emulator-results/api-${{ matrix.api }}"
+          branch="emulator-results/api-${{ matrix.api }}${{ inputs.store_screenshots && '-store' || '' }}"
           dir="$(mktemp -d)"
           cp -r out/. "$dir/"
           cd "$dir"

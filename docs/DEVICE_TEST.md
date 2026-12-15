@@ -9,6 +9,35 @@ individual fixes: everything that can only be judged on a phone is here.
 - Note the version in **Settings → About → Version** and report it with the results.
 - For each line, reply with the number and pass or fail. A sentence on what you saw is enough for a failure.
 
+## Final test, short list (December 2026)
+
+The emulator test (Android 14 and 16) already passes these on every run: the
+app opens, the folder picker works, two homebrew games start with a moving
+picture, rewind, landscape, pause menu, save and load state, controller editor,
+quit and relaunch, and Settings. RomM sync logic passes 24 checks against a real
+RomM 5.4.1 server. So only what needs your hands, ears, games or server is left.
+Numbers in brackets point to the full list below if something fails.
+
+**On your phone**
+
+1. Install the newest test APK over the old one. Settings → About shows the version, and your saves and controller layout are still there. (A1–A3)
+2. Start three of your own games, including any that showed the error screen before. Each has picture **and sound**. (#10)
+3. Hold rewind beside Menu: the game steps back and the sound recovers. (#11, C13)
+4. In Edit Controls, drag A away from B. Each works where it now sits, and pressing between them still gives A+B. (#13, B4–B6)
+5. Rotate the phone a few times during a game. The landscape layout is its own, and the game never freezes. (B8)
+6. Duck Hunt with **Zapper touchscreen** on (long-press its cover in the library): tapping a duck hits it. (#12, C14)
+7. Touch feedback: Press, Press & release and None each feel right. (#44, C19b)
+8. RetroAchievements: sign in and earn one achievement. (D20–D21)
+
+**With your RomM server**
+
+9. Connect with a new client token and download one game. (E23–E24)
+10. Turn on save sync. A save made on the phone shows up in RomM, and a save made in RomM's web player loads on the phone. (E26–E28)
+11. Make different progress offline on the phone and in RomM, then Sync now: the app asks which save to keep, and both answers work. (E29)
+12. With the server off, a game still starts within about 6 seconds. (E31)
+
+If all twelve pass, the issues they name can be closed with the date and version.
+
 ## A. Still works after the upgrade (5 min)
 
 1. The app opens to a loading screen and then the library, never an empty shelf first.
