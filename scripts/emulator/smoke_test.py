@@ -301,8 +301,14 @@ def open_pause_menu(name):
         root, words = dump(f"{name}-pause-{attempt}")
         if in_pause_menu(root):
             return root, words
-        if not tap(root, "MENU", "Menu", pause=1.8):
+        el = find(root, "MENU", "Menu")
+        if el is None:
             return None, []
+        # MENU opens after a 500 ms hold (a quick tap only flashes it).
+        a, b, c, d = bounds(el)
+        x, y = (a + c) // 2, (b + d) // 2
+        adb("shell", "input", "touchscreen", "swipe", str(x), str(y), str(x), str(y), "1200")
+        time.sleep(2.5)
     root, words = dump(f"{name}-pause-last")
     return (root, words) if in_pause_menu(root) else (None, [])
 
