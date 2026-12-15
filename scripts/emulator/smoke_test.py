@@ -480,32 +480,34 @@ def settings_shots():
 
 
 def open_zapper_switch(label):
-    """The Zapper switch is in the game's More actions sheet."""
-    root, _ = dump(label)
-    el = find(root, "Zapper", contains=True)
-    if el is not None:
-        return el
-    if not tap(root, "More actions", contains=True):
+    """The Zapper switch is in the menu from a long press on the game's tile."""
+    root, _ = dump(f"{label}-library")
+    el = find(root, "Tobu", contains=True)
+    if el is None:
         return None
-    root, _ = dump(f"{label}-more")
+    a, b, c, d = bounds(el)
+    x, y = (a + c) // 2, (b + d) // 2
+    adb("shell", "input", "touchscreen", "swipe", str(x), str(y), str(x), str(y), "1000")
+    time.sleep(1.5)
+    root, _ = dump(f"{label}-longpress")
     return find(root, "Zapper", contains=True)
 
 
 def zapper_check():
-    root, words = dump("zapper-library")
-    if not tap(root, "Tobu", contains=True):
-        record("Zapper switch (issue #12)", "skipped", "Tobu not on library")
-        return
-    time.sleep(1.5)
-    el = open_zapper_switch("zapper-details")
+    el = open_zapper_switch("zapper")
     if el is None:
-        record("Zapper switch (issue #12)", "skipped", "no Zapper switch under More actions")
+        record("Zapper switch (issue #12)", "skipped", "no Zapper switch after a long press on Tobu")
         key("KEYCODE_BACK")
         return
     tap_el(el)
     shot("50-zapper-switch")
     key("KEYCODE_BACK")
     time.sleep(1)
+    root, words = dump("zapper-library-2")
+    if not tap(root, "Tobu", contains=True):
+        record("Zapper switch (issue #12)", "skipped", "Tobu not on library after switch")
+        return
+    time.sleep(1.5)
     root, words = dump("zapper-on")
     if not tap(root, "Play", "Resume", "Start"):
         record("Zapper switch (issue #12)", "skipped", "no Play after switch")
@@ -524,14 +526,10 @@ def zapper_check():
     record("Zapper switch (issue #12)", "fail" if err else "pass",
            err or "game ran with the Zapper on and survived touches (Tobu doesn't read a Zapper)")
     quit_game("zapper")
-    root, words = dump("zapper-off")
-    if tap(root, "Tobu", contains=True):
-        time.sleep(1)
-        el = open_zapper_switch("zapper-details-2")
-        if el is not None:
-            tap_el(el)
-        key("KEYCODE_BACK")
-        key("KEYCODE_BACK")
+    el = open_zapper_switch("zapper-off")
+    if el is not None:
+        tap_el(el)
+    key("KEYCODE_BACK")
 
 
 def crash_scan():
