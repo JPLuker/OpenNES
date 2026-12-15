@@ -1,0 +1,14 @@
+LAN Master
+PAUSED
+LAN Master
+Close
+Resume
+Save
+Load
+Achievements
+Cheats
+Edit Controls
+Settings
+Game audio
+Restart
+Quit

@@ -1,0 +1,4 @@
+Quit to library?
+Unsaved progress may be lost.
+Cancel
+Quit

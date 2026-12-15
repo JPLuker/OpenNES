@@ -1,0 +1,11 @@
+Close sheet
+Drag handle
+Tobu NES
+NINTENDO ENTERTAINMENT SYSTEM
+Tobu NES
+Not played yet
+Play
+More actions for Tobu NES
+Casual
+Hardcore
+Hardcore starts the game fresh and turns off loading states, rewind and cheats. It is OpenNES's own mode and does not apply to RetroAchievements, which records Casual.

@@ -1,0 +1,9 @@
+Setup step 2 of 4
+Where are your games?
+Pick the folder on your phone that holds your NES games (.nes or .zip). OpenNES only reads that folder.
+OpenNESDemo
+Your games will appear in the library
+Change
+Keep your games on a RomM server instead? You can connect it on the last step.
+Next
+Back

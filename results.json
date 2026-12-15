@@ -1,0 +1,97 @@
+[
+  {
+    "check": "app opens",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "folder picker",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "folder picked and games found",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "lan: game starts (issue #10)",
+    "status": "pass",
+    "detail": "game process running, picture changes"
+  },
+  {
+    "check": "lan: rewind button (issue #11)",
+    "status": "pass",
+    "detail": "picture changed after a 2.5 s hold"
+  },
+  {
+    "check": "landscape gameplay",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "lan: pause menu",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "lan: save state",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "lan: load state",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "lan: controller editor (issue #13)",
+    "status": "pass",
+    "detail": "lower half redrew after a drag"
+  },
+  {
+    "check": "lan: quit to library",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "tobu: game starts (issue #10)",
+    "status": "pass",
+    "detail": "game process running, picture changes"
+  },
+  {
+    "check": "tobu: quit to library",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "lan-again: game starts (issue #10)",
+    "status": "pass",
+    "detail": "game process running, picture changes"
+  },
+  {
+    "check": "lan-again: quit to library",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "settings screen",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "Zapper switch (issue #12)",
+    "status": "pass",
+    "detail": "game ran with the Zapper on and survived touches (Tobu doesn't read a Zapper)"
+  },
+  {
+    "check": "zapper: quit to library",
+    "status": "pass",
+    "detail": ""
+  },
+  {
+    "check": "no crashes or ANRs in logcat",
+    "status": "pass",
+    "detail": ""
+  }
+]

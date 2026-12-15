@@ -1,0 +1,25 @@
+sdk_gphone64_x86_64
+Files on sdk_gphone64_x86_64
+List view
+sdk_gphone64_x86_64
+New folder
+Sort by...
+More options
+Can’t use this folder
+To protect your privacy, choose another folder
+CREATE NEW FOLDER
+Alarms
+Android
+Audiobooks
+DCIM
+Documents
+Download
+Movies
+Music
+Notifications
+Pictures
+Podcasts
+Recordings
+Ringtones
+Preview the file screen.xml
+USE THIS FOLDER
