@@ -1,0 +1,15 @@
+Close sheet
+Drag handle
+Move controls on screen
+D-pad
+A/B
+More
+Themes
+Game screen
+D-pad and Select
+Size
+Horizontal position (0 dp)
+Vertical position (0 dp)
+Reset D-pad position and size
+D-pad directional hitboxes
+Adjust the real touch zones for each direction. The visible D-pad remains connected.

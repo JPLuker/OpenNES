@@ -1,0 +1,7 @@
+SELECT
+A
+B
+START
+MENU
+Hold to rewind gameplay; activate for one rewind step
+Fast-forward: toggles double speed

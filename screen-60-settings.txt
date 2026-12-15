@@ -1,0 +1,17 @@
+Playing
+Library
+Games folder, rescan, details and artwork
+Controls
+Controller look, vibration, gamepads
+Gameplay
+Resume and rewind
+Display
+Filter, HD mode, picture position
+Online
+RetroAchievements
+Sign in to earn achievements while you play
+RomM library
+Download games and sync saves with your RomM server
+Back
+Settings
+Help

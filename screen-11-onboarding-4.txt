@@ -1,0 +1,14 @@
+Setup step 4 of 4
+Extras (optional)
+Both are optional and can be set up later in Settings.
+How do you want to play?
+Casual
+Hardcore
+Casual: save states, rewind and cheats are available.
+RetroAchievements
+Earn achievements for the games you play with a free retroachievements.org account.
+Set up
+RomM server
+Browse and download NES games from your own RomM server and keep battery saves in sync.
+Start playing
+Back
