@@ -59,3 +59,34 @@ class RommServerRoutesTest {
         assertNull(RommServerRoutes.activeAddress())
     }
 }
+
+class RommAddressInputTest {
+    @Test
+    fun aTailscaleAddressWorksOverHttpWithOrWithoutAScheme() {
+        assertEquals("http://100.115.152.28:8081/", RommApiClient.validatedServerUrl("100.115.152.28:8081"))
+        assertEquals("http://100.115.152.28:8081/", RommApiClient.validatedServerUrl("http://100.115.152.28:8081/"))
+        assertTrue(RommApiClient.isPrivateLanHttp("100.115.152.28:8081"))
+    }
+
+    @Test
+    fun aHomeAddressWithoutASchemeGetsHttp() {
+        assertEquals("http://192.168.86.163:8081/", RommApiClient.validatedServerUrl(" 192.168.86.163:8081 "))
+    }
+
+    @Test
+    fun aNameWithoutASchemeGetsHttps() {
+        assertEquals("https://romm.example.net/", RommApiClient.validatedServerUrl("romm.example.net"))
+    }
+
+    @Test
+    fun plainHttpStaysRefusedForNamesAndPublicAddresses() {
+        listOf(
+            "http://romm.example.net",
+            "http://8.8.8.8:8081",
+            "http://100.128.0.1:8081",
+            "http://100.63.255.1",
+        ).forEach {
+            assertTrue(it, runCatching { RommApiClient.validatedServerUrl(it) }.isFailure)
+        }
+    }
+}

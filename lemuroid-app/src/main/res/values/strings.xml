@@ -633,12 +633,14 @@
     <string name="opennes_romm_verified">Signed in as %1$s</string>
     <string name="opennes_romm_extra_addresses">Also tries: %1$s</string>
     <string name="opennes_romm_extra_addresses_edit">Other addresses</string>
-    <string name="opennes_romm_extra_addresses_explanation">Add another address for this same server, like a remote address for when you are away from home. OpenNES tries each address in turn and uses the one that answers. Addresses outside your home network need HTTPS.</string>
+    <string name="opennes_romm_extra_addresses_explanation">Add another address for this same server, like a remote address for when you are away from home. OpenNES tries each address in turn and uses the one that answers. Use HTTPS for addresses outside your home network, unless it is a Tailscale (100.x) address.</string>
     <string name="opennes_romm_extra_address_field">Other address</string>
     <string name="opennes_romm_extra_address_add">Check and add</string>
     <string name="opennes_romm_extra_address_remove">Remove %1$s</string>
     <string name="opennes_romm_extra_address_added">Added. OpenNES will use it when the other addresses don\'t answer.</string>
     <string name="opennes_romm_extra_address_other_account">That address signs in to a different RomM account, so it was not added.</string>
+    <string name="opennes_romm_extra_address_invalid">That address doesn\'t look right. Use one like 100.115.152.28:8081 or https://romm.example.com. Plain HTTP works only for home-network and Tailscale (100.x) addresses.</string>
+    <string name="opennes_romm_extra_address_unreachable">Couldn\'t sign in to RomM at %1$s. Check that this phone can open it in a browser right now.</string>
     <string name="opennes_romm_extra_address_full">You can save up to %1$d other addresses.</string>
     <string name="opennes_romm_check">Check connection</string>
     <string name="opennes_romm_disconnect">Disconnect</string>

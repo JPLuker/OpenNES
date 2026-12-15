@@ -193,7 +193,7 @@ The final SHA-256 verification of a staged recovery no longer trusts a single fi
 ## More than one address
 
 Settings → RomM library → Other addresses holds up to three more addresses for
-the same server, such as a remote HTTPS address for use away from home. Each
+the same server, such as a Tailscale address (100.x, allowed over HTTP) or a remote HTTPS address for use away from home. Each
 new address is checked with `/api/users/me` and must return the same account.
 `RommServerRoutes` (an OkHttp interceptor on `RommApiClient`) builds every
 request against the first address, which stays the server's identity for sync

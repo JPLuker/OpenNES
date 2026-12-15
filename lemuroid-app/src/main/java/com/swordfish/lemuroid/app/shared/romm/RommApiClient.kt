@@ -1223,12 +1223,15 @@ class RommApiClient {
         const val SYNC_EMULATOR = "fceumm"
 
         /**
-         * Allow cleartext only to literal RFC1918 IPv4 addresses. Hostnames
-         * and public IPs must use HTTPS; never trust DNS to prove a LAN.
-         * Plain HTTP exposes a bearer token to observers on that network.
+         * Allow cleartext only to literal RFC1918 IPv4 addresses, and to
+         * 100.64.0.0/10, the shared range Tailscale gives its devices (that
+         * traffic is already encrypted by the tunnel, and the range is not
+         * reachable from the internet). Hostnames and public IPs must use
+         * HTTPS; never trust DNS to prove a LAN. Plain HTTP exposes a bearer
+         * token to observers on that network.
          */
         fun isPrivateLanHttp(raw: String): Boolean {
-            val url = raw.trim().toHttpUrlOrNull() ?: return false
+            val url = withScheme(raw).toHttpUrlOrNull() ?: return false
             if (url.scheme != "http") return false
             val octets = url.host.split('.')
             if (octets.size != 4 || octets.any { it.isEmpty() || it.length > 3 }) return false
@@ -1236,12 +1239,25 @@ class RommApiClient {
             if (parts.any { it !in 0..255 }) return false
             return parts[0] == 10 ||
                 (parts[0] == 172 && parts[1] in 16..31) ||
-                (parts[0] == 192 && parts[1] == 168)
+                (parts[0] == 192 && parts[1] == 168) ||
+                (parts[0] == 100 && parts[1] in 64..127)
+        }
+
+        /**
+         * People type "100.115.152.28:8081" without a scheme. A literal
+         * private or Tailscale IPv4 address gets http://, anything else
+         * https://, so a name is never sent over plain HTTP by accident.
+         */
+        fun withScheme(raw: String): String {
+            val trimmed = raw.trim()
+            if (trimmed.isEmpty() || "://" in trimmed) return trimmed
+            val http = "http://$trimmed"
+            return if (isPrivateLanHttp(http)) http else "https://$trimmed"
         }
 
         fun validatedServerUrl(raw: String): String {
             val parsed =
-                raw.trim().toHttpUrlOrNull()
+                withScheme(raw).toHttpUrlOrNull()
                     ?: throw IllegalArgumentException("Enter a valid RomM URL")
             require(
                 (parsed.scheme == "https" || isPrivateLanHttp(raw)) &&

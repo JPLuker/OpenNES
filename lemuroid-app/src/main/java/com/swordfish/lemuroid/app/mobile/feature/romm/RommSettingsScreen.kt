@@ -1346,10 +1346,17 @@ private suspend fun addExtraAddress(
     if (current.size >= RommServerRoutes.MAX_EXTRA_ADDRESSES) {
         return context.getString(R.string.opennes_romm_extra_address_full, RommServerRoutes.MAX_EXTRA_ADDRESSES)
     }
-    val address = RommApiClient.validatedServerUrl(input)
+    val address =
+        runCatching { RommApiClient.validatedServerUrl(input) }.getOrNull()
+            ?: return context.getString(R.string.opennes_romm_extra_address_invalid)
     val connection = withContext(Dispatchers.IO) { store.load() ?: error("Reconnect to RomM") }
     // Same token, other address: it has to sign in to the same account.
-    val profile = client.checkAccountProfile(RommConnection(address, connection.token))
+    val profile =
+        try {
+            client.checkAccountProfile(RommConnection(address, connection.token))
+        } catch (e: java.io.IOException) {
+            return context.getString(R.string.opennes_romm_extra_address_unreachable, address)
+        }
     val pinned = withContext(Dispatchers.IO) { store.lastVerifiedUserId() }
     if (pinned != null && profile.userId != pinned) {
         return context.getString(R.string.opennes_romm_extra_address_other_account)
