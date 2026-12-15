@@ -187,6 +187,7 @@ def onboarding():
     record("app opens", "pass")
 
     picked_folder = False
+    casual_picked = False
     for step in range(16):
         root, words = dump(f"onboarding-{step}")
         text = "\n".join(words)
@@ -197,8 +198,9 @@ def onboarding():
             tap(root, "Choose NES folder", "Choose folder", "Choose your games folder", contains=True)
             picked_folder = pick_folder()
             continue
-        # Prefer Casual and skipping optional sign-ins.
-        if tap(root, "Casual", contains=False):
+        # Prefer Casual (once) and skip optional sign-ins.
+        if not casual_picked and tap(root, "Casual", contains=False):
+            casual_picked = True
             continue
         shot(f"02-setup-step-{step}")
         if not tap(root, "Get started", "Next", "Skip for now", "Skip", "Start playing", "Done", "Continue", "Finish"):
