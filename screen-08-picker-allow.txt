@@ -1,0 +1,4 @@
+Allow OpenNES Debug to access files in OpenNESDemo?
+This will let OpenNES Debug access current and future content stored in OpenNESDemo.
+CANCEL
+ALLOW

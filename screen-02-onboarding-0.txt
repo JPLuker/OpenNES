@@ -1,0 +1,7 @@
+Setup step 1 of 4
+OpenNES
+A clean, fast NES player for your own games.
+A touch controller you can move, resize and recolor
+Your progress is saved automatically when you leave a game
+Optional RetroAchievements and your own RomM server
+Get started
